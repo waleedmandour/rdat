@@ -10,9 +10,10 @@ Source runs: `run-20270101-v043-preopt` (before), `run-20270101-v050-fix1-dev`
 | System | NoPnx-NP | NoPnx-PA | NP | PA |
 |---|---:|---:|---:|---:|
 | Paragraph breaks only | – | 45.2 (45.15) | – | 45.2 (45.15) |
-| NLTK Punkt (trained) | 6.8 | 45.2 | 52.3 | 65.2 (65.18) |
-| PySBD 0.3.4 (ar) | 6.8 | 45.2 | 52.1 | 63.1 (63.31) |
-| spaCy sentencizer | 6.8 | 45.2 | 54.3 | 67.3 (67.29) |
+| NLTK Punkt (trained) | 6.8 (6.81) | 45.2 (45.20) | 52.3 (52.32) | 65.2 (65.18) |
+| PySBD 0.3.4 (ar) | 6.8 (6.81) | 45.2 (45.20) | 52.1 (52.05) | 63.1 (63.31) |
+| spaCy sentencizer | 6.8 (6.81) | 45.2 (45.20) | 54.3 (54.31) | 67.3 (67.29) |
+| **OmegaT 6.1.1 (default ar segmentation)** | — | — | — | **64.72** |
 | SaT | 52.5 | 64.9 | 60.9 | 66.9 |
 | GPT-4.1 (prompted) | 30.6 | 70.7 | 66.0 | 76.0 |
 | GPT-5.5 (prompted) | 47.6 | 76.4 | 66.8 | 76.2 |
@@ -23,8 +24,13 @@ Source runs: `run-20270101-v043-preopt` (before), `run-20270101-v050-fix1-dev`
 | **RDAT v0.5.0 (rules, this paper)** | 6.81 | 45.20 | **62.93** | **75.73** |
 
 Italicized-in-parentheses values are our calibration reproductions through
-the official scorer; non-parenthesized baseline rows are from the AraSeg
-paper (Table 4). RDAT v0.5.0 PA macro F1 95% CI: [72.69, 78.50].
+the official scorer (now covering **all four variants** — every value within
+0.21 of the paper's, most within 0.05); non-parenthesized baseline rows are
+from the AraSeg paper (Table 4). **OmegaT 6.1.1** (default Arabic
+segmentation, no custom SRX) was run over the PA dev texts via its
+`Segmenter` API (`bench/araseg/java/OmegaTDump.java`, driver + provenance
+recorded) and scored through the same official scorer — it is the CAT-tool
+baseline. RDAT v0.5.0 PA macro F1 95% CI: [72.69, 78.50].
 
 ## Table 2 — Phase-4 improvement (dev, macro F1)
 

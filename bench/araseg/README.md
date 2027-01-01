@@ -101,24 +101,58 @@ downstream TM evaluation.
 
 ## Run registry
 
-### Calibration gate (Phase 2) — PASSED 2027-01-01
+### Calibration gate (Phase 2) — PASSED 2027-01-01, extended to all four variants
 
-`results/calibration-20270101/` — all four baselines reproduce the paper's
-Table 4 (PA dev, macro F1) through the **official scorer**:
+`results/calibration-20270101/` — the baselines reproduce the paper's
+Table 4 through the **official scorer** on **every variant**:
 
-| Baseline | Official | Paper | Δ | Gate |
-|---|---:|---:|---:|---|
-| NLTK Punkt (trained on train split) | 65.18 | 65.2 | −0.02 | PASS |
-| PySBD 0.3.4 (ar) | 63.31 | 63.1 | +0.21 | PASS |
-| spaCy blank-ar sentencizer | 67.29 | 67.3 | −0.01 | PASS |
-| Paragraph-only | 45.15 | 45.2 | −0.05 | PASS |
+| Baseline | NoPnx-NP | NoPnx-PA | NP | PA |
+|---|---:|---:|---:|---:|
+| NLTK Punkt (trained per variant) | 6.81 / Δ+0.01 | 45.20 / Δ+0.00 | 52.32 / Δ+0.02 | 65.18 / Δ−0.02 |
+| PySBD 0.3.4 (ar) | 6.81 / Δ+0.01 | 45.20 / Δ+0.00 | 52.05 / Δ−0.05 | 63.31 / Δ+0.21 |
+| spaCy blank-ar sentencizer | 6.81 / Δ+0.01 | 45.20 / Δ+0.00 | 54.31 / Δ+0.01 | 67.29 / Δ−0.01 |
+| Paragraph-only | 6.81 (n/a) | 45.20 / Δ+0.00 | 6.80 (n/a) | 45.15 / Δ−0.05 |
+
+(Format: official macro F1 / delta vs paper Table 4; gate tolerance 0.5 —
+all PASS. NoPnx-NP paragraph-only has no paper row; it equals the other
+tools' floor as expected.)
 
 Tool configurations ported from CorpusMind's verified calibration
 (per-paragraph runs with forced paragraph-end boundaries for
 punkt/sentencizer; `pysbd.Segmenter(language="ar", clean=False)` on full
 text; Punkt trained on the train split's detokenized text — the shared-task
-repos ship a 174-doc train sample, disclosed). **RDAT numbers are now
+repos ship a 174-doc train sample, disclosed). **RDAT numbers are
 manuscript-quotable.**
+
+## Reproducibility verification (2027-01-01)
+
+Clean-room re-run of the entire pipeline on the **released v0.4.4-rc1 tag**
+(`/tmp/repro` clone; fresh `npm ci`; fresh harness tests 33/33; **freshly
+fetched data — all four dev snapshots byte-identical to the frozen run's
+checksums**; deterministic TS benchmark): macro F1 **PA 75.73 / NP 62.93 /
+NoPnx-PA 45.20 / NoPnx-NP 6.81 — identical to the frozen run**, and the
+official scorer confirmed it (`results/repro-20270101/official-*.json`;
+PA 75.73). The release also contains **byte-identical segmentation code**
+to the frozen runs (git diff empty; rule-file hashes in `meta.json` match:
+`c9fac1ca…` / `8d2a7652…`).
+
+## OmegaT baseline (2027-01-01)
+
+**OmegaT 6.1.1** — the leading open-source CAT tool — run over the PA dev
+texts via its own `Segmenter` API with the **default** segmentation
+configuration (SRX defaults, language `ar`, no custom rules; per-paragraph
+segmentation with forced paragraph-end boundaries, matching the tool's
+project model). Driver: `java/OmegaTDump.java`; mapping + scoring:
+`python/omegat_baseline.py`; provenance in
+`results/omegat-baseline-20270101/`:
+
+| Condition | Official macro P | R | **F1** |
+|---|---:|---:|---:|
+| OmegaT 6.1.1 (default ar) | 85.01 | 62.42 | **64.72** |
+| RDAT v0.5.0 | 91.63 | 71.12 | **75.73** |
+
+RDAT outperforms the CAT-tool baseline by **+11.0 macro F1** on the
+benchmark's primary setting.
 
 ### run-20270101-v043-preopt — pre-optimization freeze (Phase 3)
 

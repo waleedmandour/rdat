@@ -47,9 +47,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from run_official_eval import fetch_eval_py, run_scorer  # noqa: E402
 
-# Paper Table 4, PA dev, macro F1 (x100). Paragraph-only row = "Paragraph
-# Breaks" baseline in the paper.
-PAPER_PA_DEV = {"punkt": 65.2, "pysbd": 63.1, "spacy": 67.3, "para": 45.2}
+# Paper Table 4, dev split, macro F1 (x100). Paragraph-only row = the
+# paper's "Paragraph Breaks" baseline (exists only in the PA variants).
+PAPER_TABLE4 = {
+    "PA": {"punkt": 65.2, "pysbd": 63.1, "spacy": 67.3, "para": 45.2},
+    "NP": {"punkt": 52.3, "pysbd": 52.1, "spacy": 54.3, "para": None},
+    "NoPnx-PA": {"punkt": 45.2, "pysbd": 45.2, "spacy": 45.2, "para": 45.2},
+    "NoPnx-NP": {"punkt": 6.8, "pysbd": 6.8, "spacy": 6.8, "para": None},
+}
 GATE_TOLERANCE = 0.5
 
 
@@ -200,7 +205,7 @@ def write_predictions_csv(path: Path, rows: list[dict[str, Any]], bits_per_doc: 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="AraSeg Phase-2 calibration gate")
-    ap.add_argument("--task", default="PA", choices=["PA"])
+    ap.add_argument("--task", default="PA", choices=["PA", "NP", "NoPnx-PA", "NoPnx-NP"])
     ap.add_argument("--split", default="dev")
     ap.add_argument("--dev", required=True, help="dev JSONL (shared-task schema)")
     ap.add_argument("--punkt-train", required=True, help="train JSONL for Punkt fitting")
@@ -236,7 +241,7 @@ def main() -> None:
         "documents": len(rows),
         "protocol": "owner-map credit on dataset text; punkt/spacy per-paragraph with forced paragraph-end boundary; pysbd(ar) full-text; punkt trained on train split (174-doc shared-task sample, disclosed); doc end forced as boundary; OFFICIAL scorer as the source of numbers",
         "gate_tolerance": GATE_TOLERANCE,
-        "paper_values": PAPER_PA_DEV,
+        "paper_values": PAPER_TABLE4[args.task],
         "results": {},
     }
     gate_ok = True
@@ -264,7 +269,7 @@ def main() -> None:
         write_predictions_csv(csv_path, rows, bits_per_doc)
         scored = run_scorer(eval_py, args.task, csv_path, args.split)
         macro_f1 = scored["corrected"]["macro_f1"]  # already x100 from the printed format
-        paper = PAPER_PA_DEV.get(tool)
+        paper = PAPER_TABLE4[args.task].get(tool)
         delta = macro_f1 - paper if paper is not None else None
         ok = abs(delta) <= GATE_TOLERANCE if delta is not None else True
         gate_ok = gate_ok and ok

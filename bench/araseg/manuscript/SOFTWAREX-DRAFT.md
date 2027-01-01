@@ -90,7 +90,7 @@ We evaluate on AraSeg — the first comprehensive, manually annotated Arabic sen
 
 ### 3.2 Results
 
-Table 1 (and Fig. 1) compare RDAT against the published baselines. RDAT v0.5.0 reaches **75.73 macro F1 on PA dev** (95% CI [72.69, 78.50]; micro 77.37), ahead of every rule baseline (Punkt 65.2, spaCy 67.3, SaT 66.9, PySBD 63.1) by ≈8.4 points, and within 0.3 F1 of prompted GPT-4.1 (76.0) — while running locally, offline, deterministically, in milliseconds, with no model download. Fine-tuned CAMeLBERT (95.6) remains the encoder ceiling.
+Table 1 (and Fig. 1) compare RDAT against the published baselines. RDAT v0.5.0 reaches **75.73 macro F1 on PA dev** (95% CI [72.69, 78.50]; micro 77.37), ahead of every rule baseline (Punkt 65.2, spaCy 67.3, SaT 66.9, PySBD 63.1) by ≈8.4 points, **ahead of the leading open-source CAT tool OmegaT 6.1.1 by 11.0 points (64.72 with its default Arabic segmentation)**, and within 0.3 F1 of prompted GPT-4.1 (76.0) — while running locally, offline, deterministically, in milliseconds, with no model download. Fine-tuned CAMeLBERT (95.6) remains the encoder ceiling.
 
 RDAT's profile follows the benchmark's hardness structure (Fig. 2): paragraph boundaries (37% of gold) and terminal boundaries are caught perfectly (paragraph-faithful design), punctuation-based boundaries at 98.6% recall, and the unpunctuated word-based class (31%) at 0% — the known ceiling for punctuation-driven rules and the domain of trained models. In the punctuation-free conditions RDAT reduces exactly to the paragraph-breaks baseline (45.20 in NoPnx-PA) and the rule floor (6.81 in NoPnx-NP), as expected and as published for generic rule systems.
 

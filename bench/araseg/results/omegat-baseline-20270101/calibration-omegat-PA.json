@@ -1,0 +1,22 @@
+{
+ "tool": "OmegaT 6.1.1 (default segmentation, language ar)",
+ "task": "PA",
+ "split": "dev",
+ "documents_mapped": 222,
+ "official": {
+  "task": "PA",
+  "split": "dev",
+  "official_printed": {
+   "Precision": 62.42,
+   "Recall": 85.01,
+   "F1": 64.72
+  },
+  "corrected": {
+   "macro_precision": 85.01,
+   "macro_recall": 62.42,
+   "macro_f1": 64.72
+  },
+  "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+ },
+ "macro_f1": 64.72
+}
