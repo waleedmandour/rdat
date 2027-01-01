@@ -1,0 +1,6 @@
+{
+  "runId": "downstream-20270101",
+  "utcDate": "2027-01-01T06:53:13.587Z",
+  "command": "npx tsx bench/araseg/benchmark-downstream.ts --pairs 1200 --group 4 --run-id downstream-20270101",
+  "nodeVersion": "v24.24.0"
+}

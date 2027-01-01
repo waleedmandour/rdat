@@ -173,7 +173,39 @@ GPT-4.1 (76.0) and below GPT-5.5 (76.2) / Gemini-3.1-Pro (76.8);
 fine-tuned CAMeLBERT remains the encoder ceiling (95.6). The remaining gap
 is the word-based boundary class (rules: 0% recall) — future work.
 
-Notes recorded in the run dirs:
+### downstream-20270101 — Phase 5, TM retrieval sensitivity (extrinsic)
+
+Protocol: 300 synthetic 4-sentence paragraphs from OPUS-100 ar-en pairs
+(UNPC-derived; fetched + pinned locally, never redistributed; construction
+disclosed), fixed self-TM keyed by normalized gold Arabic segments,
+token-Jaccard matching on the app's matching-only normalizer, τ=0.8.
+Gold condition = pipeline ceiling (100% exact, friction 0 — validates the
+harness).
+
+| Condition | Exact TM hits | Mean top-1 | Usable (τ=0.8) | Friction (ops/para) |
+|---|---:|---:|---:|---:|
+| Gold (ceiling) | 100.0% | 1.000 | 100.0% | 0.00 |
+| **RDAT v0.5.0** | **45.3%** | **0.768** | **52.9%** | **2.93** |
+| Paragraph-only | 0.0% | 0.478 | 2.0% | 3.00 |
+
+Friction is capped by OPUS-100's unpunctuated translationese (the
+word-boundary ceiling again); the exact-hit and fuzzy gains are the
+operative downstream difference. Run: `results/downstream-20270101/`.
+
+### Paired statistics (before/after, PA dev)
+
+Paired bootstrap over documents (n=222, 1,000 reps): Δ macro F1 = **+7.61**,
+95% CI **[+4.37, +11.05]**; Wilcoxon signed-rank **p = 3.4e-4**; 31 docs
+improved, 22 degraded, 169 unchanged. `results/stats-paired-PA.json`.
+
+## Manuscript assets (Phase 6)
+
+- `manuscript/TABLES.md` — Tables 1–6 for the paper (all frozen, scorer-verified)
+- `manuscript/SOFTWAREX-DRAFT.md` — full Original Software Publication draft (≤3,000 words, metadata block included)
+- `manuscript/RELEASE-CHECKLIST.md` — merge/tag, Zenodo DOI, organizer bug report, submission steps
+- `manuscript/figures/` — fig-variants-before-after, fig-boundary-classes, fig-genre-heatmap, fig-downstream (regenerate via `python/make_figures.py`)
+
+## Notes recorded in the run dirs:
 - `official-*.json` — scorer output, with both printed (swapped) and
   corrected P/R. **The label swap was empirically confirmed** via the
   all-ones probe (`official-labelcheck-PA.json` in the preopt run: printed

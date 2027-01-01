@@ -21,7 +21,7 @@ interface RowsResponse {
 const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
 /** GET with 429/503 backoff — the datasets-server rate-limits aggressively. */
-async function fetchRowsJson(url: string): Promise<RowsResponse> {
+export async function fetchRowsJson(url: string): Promise<RowsResponse> {
   for (let attempt = 0; ; attempt++) {
     const resp = await fetch(url);
     if (resp.ok) return (await resp.json()) as RowsResponse;
