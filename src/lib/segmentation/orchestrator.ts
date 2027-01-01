@@ -43,11 +43,13 @@ import {
   AR_ABBREVIATIONS,
   AR_YEAR_SUFFIXES,
   AR_ATTRIBUTION_VERBS,
+  AR_CITATION_RE,
   normalizeArabicForMatching,
   computeProtectedSpans,
   isInsideProtectedSpan,
   isArabicDecimalPoint,
   isArabicListMarker,
+  isListMarkerAhead,
   scoreSoftSplitSuggestions,
 } from "./arabic-rules";
 
@@ -327,10 +329,13 @@ function splitArabicSentences(paragraph: string): RawSentence[] {
     // No-break: "." between Arabic-Indic / Persian digits (decimal)
     if (ch === "." && isArabicDecimalPoint(paragraph, i)) continue;
 
-    // No-break: Arabic abbreviation (normalized match)
+    // No-break: Arabic abbreviation (normalized match) — only for "."
+    // (v0.5.0 Phase-4 fix: abbreviation suppression is about the
+    // ambiguous period ("د." = Dr); a "؟" after the token ends the
+    // sentence — "عام 778 م؟" is a question.)
     const word = lastArabicWordBefore(paragraph, i);
     const normWord = normalizeArabicForMatching(word);
-    if (normWord && AR_ABBREVIATIONS.has(normWord)) continue;
+    if (ch === "." && normWord && AR_ABBREVIATIONS.has(normWord)) continue;
 
     // No-break: multi-part Arabic abbreviation like "أ.د." — check if
     // word + "." + nextWord forms a known abbreviation.
@@ -343,8 +348,17 @@ function splitArabicSentences(paragraph: string): RawSentence[] {
       }
     }
 
-    // No-break: year suffix م / هـ after a numeral
-    if (AR_YEAR_SUFFIXES.has(normWord)) {
+    // No-break: year suffix م / هـ after a numeral — only for "."
+    // (v0.5.0 Phase-4 fix: the suppression previously ate every
+    // terminator, so "عام 778 م؟" — a question — never broke. A ؟/!
+    // after the year suffix ends the sentence. Also never suppress
+    // when a list marker ("( أ )") follows: quiz structure implies
+    // the break.)
+    if (
+      ch === "." &&
+      AR_YEAR_SUFFIXES.has(normWord) &&
+      !isListMarkerAhead(paragraph, i + 1)
+    ) {
       // Check if the token before this word is a numeral
       const beforeWord = lastArabicWordBefore(paragraph, i - word.length - 1);
       if (beforeWord && /[\u0660-\u0669\u06F0-\u06F9 0-9]/.test(beforeWord[0])) {
@@ -374,15 +388,36 @@ function splitArabicSentences(paragraph: string): RawSentence[] {
     }
 
     // No-break: attribution verb after a closing quote
-    // Look at the next non-whitespace word
+    // (v0.5.0 Phase-4 fix: the rule previously suppressed EVERY break
+    // before an attribution verb, though its own comment promised a
+    // quote guard that was never checked — "انتهى الاجتماع أمس. قال
+    // الوزير..." stayed as one segment. Restored: suppress only when
+    // the would-be sentence ends with a closing quote/bracket, i.e.
+    // the «...» قال أحمد pattern. Bare "… شيء. قال : فلما…" breaks.)
     const next = nextArabicWord(paragraph, breakEnd);
     if (next) {
       const normNext = normalizeArabicForMatching(next);
-      if (AR_ATTRIBUTION_VERBS.has(normNext)) continue;
+      const endsWithClosing = breakEnd > 0 && AR_CLOSING.has(paragraph[breakEnd - 1]);
+      if (AR_ATTRIBUTION_VERBS.has(normNext) && endsWithClosing) continue;
     }
 
     breakPositions.push(breakEnd);
   }
+
+  // Break: Quranic verse citation "( 114 )" (v0.5.0 Phase-4 rule).
+  // AraSeg gold ends the sentence after the closing paren of a
+  // parenthesized verse number; there is usually no terminator, so
+  // the terminator loop above cannot see it. Suppressed inside
+  // protected spans so nested citations stay intact.
+  for (const m of paragraph.matchAll(AR_CITATION_RE)) {
+    const bp = m.index + m[0].length;
+    if (!isInsideProtectedSpan(bp, protectedSpans)) {
+      breakPositions.push(bp);
+    }
+  }
+  // The citation pass can emit positions earlier than terminator
+  // breaks — the slicing below requires ascending order.
+  breakPositions.sort((a, b) => a - b);
 
   // Produce sentences from break positions
   for (const bp of breakPositions) {

@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { VARIANTS, SHARED_TASK_DATASET, CONSOLIDATED_DATASET, type Variant } from "./lib/types";
-import { fetchSplit } from "./lib/hf";
+import { fetchSplit, fetchSplitFull } from "./lib/hf";
 
 const DATA_DIR = path.resolve(import.meta.dirname, "data");
 
@@ -31,6 +31,10 @@ async function main() {
   const variants = getFlag("--variants", VARIANTS.join(",")).split(",") as Variant[];
   const splits = getFlag("--splits", "dev").split(",");
   const includeMeta = !args.includes("--no-meta");
+  // Full rows (tokens/labels/text + genre/paragraph_ids) from the
+  // consolidated repo — the shared-task repos ship only a 174-doc train
+  // sample; the full train (~1.7k docs/variant) lives in MBZUAI/AraSEG.
+  const consolidatedFull = args.includes("--consolidated-full");
 
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const sums: string[] = [];
@@ -52,6 +56,24 @@ async function main() {
       const body = rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
       fs.writeFileSync(outFile, body, "utf8");
       sums.push(`${createHash("sha256").update(body).digest("hex")}  ${path.basename(outFile)}`);
+    }
+
+    if (consolidatedFull) {
+      for (const split of splits) {
+        const fullFile = path.join(DATA_DIR, `consolidated-full-${variant}.${split}.jsonl`);
+        if (fs.existsSync(fullFile) && !force) {
+          console.log(`✓ exists, skipping: ${fullFile}`);
+          const existing = fs.readFileSync(fullFile, "utf8");
+          sums.push(`${createHash("sha256").update(existing).digest("hex")}  ${path.basename(fullFile)}`);
+          continue;
+        }
+        console.log(`⇣ fetching FULL consolidated rows ${CONSOLIDATED_DATASET} config=${variant} [${split}] ...`);
+        const fullRows = await fetchSplitFull(CONSOLIDATED_DATASET, variant, split);
+        console.log(`  got ${fullRows.length} documents`);
+        const fullBody = fullRows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+        fs.writeFileSync(fullFile, fullBody, "utf8");
+        sums.push(`${createHash("sha256").update(fullBody).digest("hex")}  ${path.basename(fullFile)}`);
+      }
     }
 
     if (includeMeta) {

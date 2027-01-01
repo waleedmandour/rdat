@@ -26,6 +26,9 @@ export interface AraSegRow {
   text: string;
   /** `labels` as a binary string. */
   label_str: string;
+  /** Present only in consolidated-repo rows (used when provided). */
+  genre?: string;
+  paragraph_ids?: number[];
 }
 
 /** A row of the consolidated MBZUAI/AraSEG repo (metadata sidecar). */

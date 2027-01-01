@@ -51,11 +51,19 @@ function parseArgs() {
     tasks: args.includes("--all") ? [...VARIANTS] : [get("--task", "PA") as Variant],
     split: get("--split", "dev"),
     local: args.includes("--local"),
+    // Evaluate an arbitrary JSONL of rows (e.g. the consolidated repo's
+    // FULL train split for the Phase-4 error budget) instead of
+    // data/<variant>.<split>.jsonl.
+    dataFile: args.includes("--data-file") ? get("--data-file", "") : undefined,
     runId: get("--run-id", `run-${new Date().toISOString().replace(/[:.]/g, "-")}`),
   };
 }
 
-async function loadRowsAsync(variant: Variant, split: string, local: boolean): Promise<AraSegRow[]> {
+async function loadRowsAsync(variant: Variant, split: string, local: boolean, dataFile?: string): Promise<AraSegRow[]> {
+  if (dataFile) {
+    const body = fs.readFileSync(dataFile, "utf8");
+    return body.trim().split("\n").filter((l) => l.length > 0).map((l) => JSON.parse(l) as AraSegRow);
+  }
   const file = path.join(DATA_DIR, `${variant}.${split}.jsonl`);
   if (fs.existsSync(file)) {
     const body = fs.readFileSync(file, "utf8");
@@ -98,9 +106,9 @@ interface TaskResult {
   alignStats: { unfoundTokens: number; totalTokens: number; midToken: number; unresolvable: number };
 }
 
-async function runTask(variant: Variant, split: string, local: boolean): Promise<TaskResult> {
-  const rows = await loadRowsAsync(variant, split, local);
-  const meta = split === "dev" ? loadMeta(variant) : new Map<string, MetaRow>();
+async function runTask(variant: Variant, split: string, local: boolean, dataFile?: string): Promise<TaskResult> {
+  const rows = await loadRowsAsync(variant, split, local, dataFile);
+  const meta = !dataFile && split === "dev" ? loadMeta(variant) : new Map<string, MetaRow>();
   const confusions: Confusion[] = [];
   const alignStats = { unfoundTokens: 0, totalTokens: 0, midToken: 0, unresolvable: 0 };
 
@@ -116,7 +124,7 @@ async function runTask(variant: Variant, split: string, local: boolean): Promise
 
     const gold = goldBoundaries(row.labels);
     const goldClass = new Map<number, string>();
-    const paragraphIds = meta.get(row.doc_id)?.paragraph_ids;
+    const paragraphIds = row.paragraph_ids ?? meta.get(row.doc_id)?.paragraph_ids;
     for (const g of gold) {
       goldClass.set(g, classifyBoundary(row, g, paragraphIds));
     }
@@ -143,10 +151,10 @@ async function main() {
   const dataChecksums: string[] = [];
 
   for (const variant of opts.tasks) {
-    const { rows, confusions, alignStats } = await runTask(variant, opts.split, opts.local);
+    const { rows, confusions, alignStats } = await runTask(variant, opts.split, opts.local, opts.dataFile);
 
     // Recompute per-doc detail once more for exports (predicted sets, classes, errors).
-    const meta = opts.split === "dev" ? loadMeta(variant) : new Map<string, MetaRow>();
+    const meta = !opts.dataFile && opts.split === "dev" ? loadMeta(variant) : new Map<string, MetaRow>();
     const csvLines: string[] = ["Document ID,Prediction"];
     const errors: unknown[] = [];
     const perDocF1: number[] = [];
@@ -159,7 +167,7 @@ async function main() {
       const { segments } = segment(row.text, { granularity: "sentence" });
       const stats = predictBoundaries(segments, alignment, row.text, { creditTerminal: true });
       const gold = goldBoundaries(row.labels);
-      const paragraphIds = meta.get(row.doc_id)?.paragraph_ids;
+      const paragraphIds = row.paragraph_ids ?? meta.get(row.doc_id)?.paragraph_ids;
       const goldClass = new Map<number, string>();
       for (const g of gold) goldClass.set(g, classifyBoundary(row, g, paragraphIds));
 
@@ -178,7 +186,7 @@ async function main() {
         classRecallAgg.set(r.cls, agg);
       }
 
-      const genre = meta.get(row.doc_id)?.genre;
+      const genre = row.genre ?? meta.get(row.doc_id)?.genre;
       if (genre) {
         const arr = genreDocs.get(genre) ?? [];
         arr.push(c);
@@ -196,12 +204,12 @@ async function main() {
     fs.writeFileSync(path.join(runDir, `predictions-${variant}.csv`), csvLines.join("\n") + "\n", "utf8");
     fs.writeFileSync(path.join(runDir, `seg_errors-${variant}.json`), JSON.stringify({ variant, errors }, null, 2), "utf8");
 
-    const dataFile = path.join(DATA_DIR, `${variant}.${opts.split}.jsonl`);
-    if (fs.existsSync(dataFile)) dataChecksums.push(`${sha256(fs.readFileSync(dataFile, "utf8"))}  ${variant}.${opts.split}.jsonl`);
+    const dataFile = opts.dataFile ?? path.join(DATA_DIR, `${variant}.${opts.split}.jsonl`);
+    if (fs.existsSync(dataFile)) dataChecksums.push(`${sha256(fs.readFileSync(dataFile, "utf8"))}  ${path.basename(dataFile)}`);
 
     const intrinsic = {
       variant,
-      split: opts.split,
+      split: opts.dataFile ? `${opts.split} (data-file: ${path.basename(opts.dataFile)})` : opts.split,
       protocol: {
         metric: "boundary P/R/F1 per document (sklearn binary, zero_division=0); macro = mean over all docs; official scorer: mbzuai-nlp/araseg-shared-task-2026@8f832c29",
         alignment: "char->token owner map (bench/araseg/lib/alignment.ts); document-terminal boundary credited",
@@ -236,6 +244,7 @@ async function main() {
     gitSha: gitShortSha(),
     utcDate: new Date().toISOString(),
     command: `npx tsx bench/araseg/benchmark-araseg.ts ${process.argv.slice(2).join(" ")}`.trim(),
+    dataFile: opts.dataFile ?? null,
     nodeVersion: process.version,
     ruleFiles: {
       "src/lib/segmentation/arabic-rules.ts": sha256(fs.readFileSync(path.join(BENCH_DIR, "../../src/lib/segmentation/arabic-rules.ts"), "utf8")),

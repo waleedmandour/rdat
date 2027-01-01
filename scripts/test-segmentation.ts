@@ -261,6 +261,40 @@ console.log("\n══ Arabic: quote + attribution verb ══");
   check("First segment includes قال", /قال/.test(r.segments[0].text), `got "${r.segments[0].text}"`);
 }
 
+console.log("\n══ AraSeg error-budget fixes (Phase 4, v0.5.0) ══");
+
+{
+  // Reviewer repro (FN class: bare period + attribution verb). The old
+  // rule suppressed EVERY break before قال/سأل/… without checking the
+  // closing-quote guard its comment promised.
+  const r = segment("انتهى الاجتماع أمس. قال الوزير إن العمل مستمر.");
+  check("bare period + قال breaks (quote-guard restored)", r.segments.length === 2, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+{
+  const r = segment("سأله عن شيء. قال : فلما سمع التاجر الخبر.");
+  check("period before 'قال :' breaks", r.segments.length === 2, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+{
+  // Year-suffix suppression no longer eats ؟ (quiz question after year)
+  const r = segment("مدينة حمص عام 778 م؟ ( أ ) ديك الجنوب.");
+  check("؟ after year-suffix م breaks", r.segments.length === 2, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+{
+  // … but "." after the year suffix is still suppressed (778 م. ووقعت)
+  const r = segment("تُوفّي عام 778 م. وقيل غير ذلك في الروايات.");
+  check(". after year-suffix م still does not break", r.segments.length === 1, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+{
+  // Verse citation "( N )" ends a sentence (AraSeg gold convention)
+  const r = segment("قال تعالى ( 114 ) قل أعوذ برب الناس ( 1 ) قل استعذ");
+  check("verse citation ( N ) breaks", r.segments.length === 3, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+{
+  // Citation inside a protected span (nested parens) must NOT break
+  const r = segment("المراجع (انظر الشكل ( 12 ) أعلاه) توضح ذلك. تم.");
+  check("citation inside parens does not break", r.segments.length === 2, `got ${r.segments.length}, texts=${JSON.stringify(segTexts(r.segments))}`);
+}
+
 console.log("\n══ Arabic: soft-split suggestion for long sentence ══");
 
 {

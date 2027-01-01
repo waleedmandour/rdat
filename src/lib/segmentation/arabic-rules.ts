@@ -94,6 +94,36 @@ export const AR_ATTRIBUTION_VERBS = new Set<string>([
   "أشار", "أشارت",
 ]);
 
+// ─── Quranic verse citations ───────────────────────────────────────
+// Parenthesized verse numbers — "( 114 )", "(19)" — mark the end of a
+// citation in Quran/tafsir text. AraSeg gold ends the sentence after
+// the closing paren (89.2% of occurrences on the full PA train split;
+// disclosed corpus-level tradeoff, Phase 4b). The break is placed
+// AFTER the citation and is suppressed inside protected spans, so
+// nested citations like "(انظر الشكل ( 12 ) أعلاه)" stay intact.
+export const AR_CITATION_RE = /\(\s*[0-9\u0660-\u0669\u06F0-\u06F9]{1,4}\s*\)/g;
+
+/**
+ * Is there a list-marker structure ("( أ )", "( ٢ )", "(أ)") starting at
+ * or after `pos`? Quiz/exam option lists imply a sentence boundary
+ * before them, overriding suppression rules (year suffix, abbreviation).
+ */
+export function isListMarkerAhead(text: string, pos: number): boolean {
+  let i = pos;
+  while (i < text.length && /\s/.test(text[i])) i++;
+  if (text[i] !== "(") return false;
+  i++;
+  while (i < text.length && /\s/.test(text[i])) i++;
+  let j = i;
+  while (j < text.length && /[0-9\u0660-\u0669\u06F0-\u06F9]/.test(text[j])) j++;
+  if (j === i) {
+    if (i < text.length && /[\u0621-\u064A]/.test(text[i])) j = i + 1;
+    else return false;
+  } else if (j - i > 3) return false;
+  while (j < text.length && /\s/.test(text[j])) j++;
+  return j < text.length && text[j] === ")";
+}
+
 // ─── Soft-split clause-initial connectors ──────────────────────────
 // When scoring candidate soft-split points at ، or ؛, a point is a
 // candidate only if the next non-whitespace token starts with one of
