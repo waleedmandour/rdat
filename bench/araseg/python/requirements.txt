@@ -1,0 +1,10 @@
+# The official scorer reads the prediction CSV without dtype=str, so
+# pandas may coerce the all-numeric Prediction column to int64 and
+# overflow-wrap long strings. python/sitecustomize.py (injected via
+# PYTHONPATH by run_official_eval.py) forces dtype={"Prediction": str},
+# so any modern pandas works. See ORGANIZER-BUG-REPORT.md. Do not edit
+# eval.py itself.
+pandas
+numpy
+scikit-learn
+datasets

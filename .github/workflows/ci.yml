@@ -66,6 +66,12 @@ jobs:
       - name: Run bench test suite (v0.4.3)
         run: npx tsx bench/translate/test-bench.ts
 
+      # AraSeg harness offline tests: owner-map alignment, terminal-boundary
+      # crediting, eval.py-parity metric conventions, boundary classification.
+      # No network needed (fixtures are inline; data snapshots are gitignored).
+      - name: Run AraSeg harness offline tests
+        run: npx tsx bench/araseg/test-harness.ts
+
       - name: Vite production build
         run: npm run build
 

@@ -21,3 +21,10 @@ Thumbs.db
 npm-debug.log*
 bench/translate/results/
 bench/translate/.cache/
+
+# AraSeg benchmark: pinned data snapshots, venv, and error dumps.
+# Dataset is CC-BY-SA-4.0 (BAREC-derived portions) — NEVER commit the data.
+# seg_errors-*.json quotes gold token context (dataset-derived) — keep local.
+bench/araseg/data/
+bench/araseg/.cache/
+bench/araseg/results/**/seg_errors-*.json
