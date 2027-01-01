@@ -101,13 +101,30 @@ downstream TM evaluation.
 
 ## Run registry
 
+### Calibration gate (Phase 2) — PASSED 2027-01-01
+
+`results/calibration-20270101/` — all four baselines reproduce the paper's
+Table 4 (PA dev, macro F1) through the **official scorer**:
+
+| Baseline | Official | Paper | Δ | Gate |
+|---|---:|---:|---:|---|
+| NLTK Punkt (trained on train split) | 65.18 | 65.2 | −0.02 | PASS |
+| PySBD 0.3.4 (ar) | 63.31 | 63.1 | +0.21 | PASS |
+| spaCy blank-ar sentencizer | 67.29 | 67.3 | −0.01 | PASS |
+| Paragraph-only | 45.15 | 45.2 | −0.05 | PASS |
+
+Tool configurations ported from CorpusMind's verified calibration
+(per-paragraph runs with forced paragraph-end boundaries for
+punkt/sentencizer; `pysbd.Segmenter(language="ar", clean=False)` on full
+text; Punkt trained on the train split's detokenized text — the shared-task
+repos ship a 174-doc train sample, disclosed). **RDAT numbers are now
+manuscript-quotable.**
+
 ### run-20270101-v043-preopt — pre-optimization freeze (Phase 3)
 
 Rules: v0.4.3 (`9188d81`) as-is, unmodified. Split: **dev**, all 4 variants,
-222 documents each, alignment rate 100% (0 unfound / 0 mid-token /
-0 unresolvable). Terminal boundary credited. **Headline = official scorer
-macro F1; TS mirror matched to 2 decimals on every variant (sanity gate
-passed).**
+222 documents each, alignment rate 100%. Terminal boundary credited.
+Official-scorer verified (TS mirror matches to 2 decimals on every variant).
 
 | Variant | Official macro P | Official macro R | **Official macro F1** | Micro F1 (ref. only) |
 |---|---:|---:|---:|---:|
@@ -116,23 +133,51 @@ passed).**
 | NoPnx-PA | 100.00 | 33.65 | **45.20** | 56.24 |
 | NoPnx-NP | 100.00 | 3.67 | **6.81** | 3.38 |
 
-Positioning (PA dev macro F1, vs the paper's Table 4): RDAT 68.12 > Punkt
-65.2, PySBD 63.1, spaCy 67.3, SaT 66.9 — best rule-based system in that
-comparison; still below prompted GPT-4.1/GPT-5.5/Gemini (76–77) and
-fine-tuned CAMeLBERT (95.6). **Calibration gate (Phase 2: punkt/pysbd/
-spaCy reproduction) still pending — numbers are NOT manuscript-quotable
-until it passes.**
-
 Boundary-class ceiling inputs (Phase 4a), PA dev gold = 12,985 boundaries:
 terminal 222 (100% caught) · paragraph 4,844 (100% caught) · punctuation
 3,956 (72.5% caught — the quote-guard/over-suppression bug class) · word
 3,963 (0% caught). Perfect-punctuation ceiling ≈ macro F1 0.79–0.80.
 
-Notes recorded in the run dir:
+### run-20270101-v050-fix1 — Phase 4 iteration 1 (rules v0.5.0)
+
+Error budget on the **full train split** (1,703 docs, consolidated repo) →
+three rule fixes, regression-tested (`scripts/test-segmentation.ts`, 6 new
+cases), then a **single frozen dev scoring run**:
+
+1. **Attribution-verb quote-guard restored** — the rule suppressed every
+   break before قال/سأل/… without checking the closing-quote guard its
+   comment promised (the reviewer's repro: "انتهى الاجتماع أمس. قال
+   الوزير…" stayed one segment).
+2. **Abbreviation + year-suffix suppression restricted to "."** — "م" (in
+   the abbreviation table) and the year suffix previously ate every
+   terminator, so "عام 778 م؟" (a question) never broke.
+3. **Quranic verse citation rule** — "( 114 )" ends a sentence (89.2% of
+   occurrences on full train are gold boundaries; disclosed corpus-level
+   tradeoff). Suppressed inside protected spans.
+
+Train impact: macro F1 69.08 → 74.67 (+5.59); punctuation-class recall
+82.1% → 98.6%; precision held (93.90 → 93.41).
+
+**Dev "after" row (official scorer; TS parity exact):**
+
+| Variant | Before (v0.4.3) | **After (v0.5.0)** | Δ macro F1 |
+|---|---:|---:|---:|
+| PA | 68.12 | **75.73** (P 91.63 / R 71.12) | +7.61 |
+| NP | 55.05 | **62.93** | +7.88 |
+| NoPnx-PA | 45.20 | 45.20 | — (no punctuation in input) |
+| NoPnx-NP | 6.81 | 6.81 | — |
+
+Positioning (PA dev macro F1): RDAT 75.73 > all rule baselines (Punkt 65.2,
+spaCy 67.3, SaT 66.9, PySBD 63.1) by ~8.4 points; within ~0.3 of prompted
+GPT-4.1 (76.0) and below GPT-5.5 (76.2) / Gemini-3.1-Pro (76.8);
+fine-tuned CAMeLBERT remains the encoder ceiling (95.6). The remaining gap
+is the word-based boundary class (rules: 0% recall) — future work.
+
+Notes recorded in the run dirs:
 - `official-*.json` — scorer output, with both printed (swapped) and
   corrected P/R. **The label swap was empirically confirmed** via the
-  all-ones probe (`official-labelcheck-PA.json`: printed "Precision"
-  100.00 = true recall; printed "Recall" 8.95 = true precision).
+  all-ones probe (`official-labelcheck-PA.json` in the preopt run: printed
+  "Precision" 100.00 = true recall; printed "Recall" 8.95 = true precision).
 - Scorer runs use `python/sitecustomize.py` (PYTHONPATH) to force
   `dtype={"Prediction": str}` — pandas otherwise coerces the all-numeric
   Prediction column to int64 and silently overflow-wraps strings > 19
