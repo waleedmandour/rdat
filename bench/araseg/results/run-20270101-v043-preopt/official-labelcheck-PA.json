@@ -1,0 +1,17 @@
+{
+  "probe": "all-ones predictions: true recall = 1.0, true precision = mean(gold_len/doc_len) \u2014 small",
+  "verdict": "LABELS SWAPPED (printed 'Precision'\u2248100 = true recall; printed 'Recall' = true precision)",
+  "task": "PA",
+  "split": "dev",
+  "official_printed": {
+    "Precision": 100.0,
+    "Recall": 8.954,
+    "F1": 16.15
+  },
+  "corrected": {
+    "macro_precision": 8.954,
+    "macro_recall": 100.0,
+    "macro_f1": 16.15
+  },
+  "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+}
