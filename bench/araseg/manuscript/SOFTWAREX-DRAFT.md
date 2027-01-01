@@ -1,130 +1,153 @@
-# RDAT: a privacy-first English↔Arabic translation copilot with a locally validated Arabic sentence segmenter — DRAFT v1 (2027-01-01)
+# RDAT: a privacy-first, cross-platform English↔Arabic computer-assisted translation environment with a benchmark-validated Arabic sentence segmenter — DRAFT v2 (2027-01-01, faithful to frozen artifacts)
 
-> **Draft notes.** Target: SoftwareX Original Software Publication (≤3,000 words).
-> All numbers in this draft are frozen, official-scorer-verified values from
-> `bench/araseg/results/` (see `TABLES.md`). Word-count target: ≤3,000 —
-> tighten during editing. Bracketed placeholders [in brackets] need author
-> input before submission.
-
----
-
-## Title
-RDAT: A privacy-first, cross-platform English↔Arabic computer-assisted translation environment with a benchmark-validated Arabic sentence segmenter
-
-## Highlights
-- RDAT is a local-first, offline-capable computer-assisted translation (CAT) environment for English↔Arabic
-- A deterministic, dependency-free Arabic sentence segmenter is embedded and losslessly paragraph-faithful
-- The segmenter is validated on AraSeg, the first comprehensive Arabic sentence-segmentation benchmark
-- It scores 75.73 macro F1 (dev, official scorer) — best rule-based system in the published comparison
-- An error-budget methodology on the train split improved F1 by +7.6 without a single model download
-
-## Abstract
-Arabic lacks the casing and punctuation regularities that make sentence segmentation reliable for English, yet CAT tools depend on segmentation for translation-memory (TM) alignment, editor workflows, and predictive suggestions. We present RDAT, a cross-platform, privacy-first English↔Arabic CAT environment that runs entirely on the user's machine — no cloud, no telemetry — and embeds a deterministic, dependency-free Arabic sentence segmenter built as an SRX-style ordered rule table with Arabic-specific extensions (protected spans for «» and Quranic ﴿﴾ quotes, attribution-verb and abbreviation handling, soft-split suggestions). We validate the segmenter on AraSeg, the first comprehensive, manually annotated Arabic sentence-segmentation benchmark, under the shared task's official protocol and scorer, with a calibration gate reproducing published baselines (|Δ| ≤ 0.21 macro F1). RDAT's segmenter reaches 75.73 macro F1 on the punctuated dev setting — the best rule-based system in the published comparison, within 0.3 F1 of prompted GPT-4.1 while requiring no model download, network access, or GPU, and running in milliseconds on import. A train-split error-budget methodology (alignment via per-character owner maps, boundary-class breakdowns, regression-tested rule fixes) improved F1 by +7.6 (Wilcoxon p = 3.4e-4) across three targeted fixes. We further quantify the downstream effect of segmentation on TM retrieval: RDAT segmentation yields 45.3% exact TM hits versus 0% for paragraph-only segmentation. The remaining gap to fine-tuned encoders (95.6) is confined to unpunctuated "word-based" boundaries. RDAT is open source (MIT).
-
-**Keywords:** Arabic NLP; Sentence segmentation; Computer-assisted translation; Translation memory; Rule-based segmentation; Benchmark evaluation
+> **Draft notes (author actions before submission):** fill author names/ORCID/contact;
+> mint the Zenodo DOI and place it in the Specification table; verify the current
+> SoftwareX author guide manually (word limit 3,000 per the official copy we
+> retrieved; bot-walled for automated fetch); final venue decision point (SoftwareX
+> vs *Language Resources and Evaluation* / *Natural Language Engineering*).
+> Every number below is frozen and official-scorer-verified; provenance in
+> `bench/araseg/results/` (`RESULTS-INDEX.md` lists all artifacts and manifests).
 
 ---
 
-## Mandatory metadata block (SoftwareX "Specification table")
+## Specification table
 
 | Field | Value |
 |---|---|
-| Subject area | Computer-assisted translation, Arabic natural language processing |
+| Subject area | Computer-assisted translation; Arabic natural language processing |
 | More specific subject area | Sentence segmentation; translation-memory tooling |
 | Resource name | RDAT (Translation Copilot) |
 | Resource home page | https://github.com/waleedmandour/rdat |
-| Resource URL | https://github.com/waleedmandour/rdat (release v0.5.0) |
-| Archive | [Zenodo DOI — create on first release] |
-| Resource type | Desktop application (Tauri 2) + benchmark harness |
-| Language availability | English, Arabic (UI); Arabic/English text processing |
+| Resource URL | https://github.com/waleedmandour/rdat/releases/tag/v0.4.4-rc1 |
+| Archive | [Zenodo DOI — mint on first tagged release] |
+| Resource type | Cross-platform desktop application (Tauri 2) + PWA; benchmark harness |
+| Language availability | English, Arabic (UI); English↔Arabic text processing |
 | License | MIT |
-| Current code version | v0.5.0 |
-| Permanent link to code/repository | https://github.com/waleedmandour/rdat/tree/v0.5.0 |
-| Code versioning system | git (SemVer tags) |
-| Programming language | TypeScript (React 19, Vite), Rust (Tauri 2 shell) |
-| Software code languages, tools, services | TypeScript, Rust, HTML/CSS; Node ≥ 22 for development |
-| Operating system | Windows 10+, macOS 12+, Linux (AppImage/deb/rpm); PWA in modern browsers |
-| Dependencies | React 19, Vite 6, Tauri 2, mammoth (DOCX import), WebLLM 0.2.84 (optional local LLM), zustand |
-| Developer/repository owner | [Author name + ORCID] |
+| Current code version | v0.4.4-rc1 (pre-release). The evaluated segmentation code is byte-identical to this release (segmentation `git diff` empty; rule-file SHA-256 `c9fac1ca…`, `8d2a7652…` recorded in every run manifest) |
+| Permanent link to code/repository | https://github.com/waleedmandour/rdat |
+| Code versioning system | git, SemVer tags |
+| Programming language | TypeScript (React 19, Vite 6), Rust (Tauri 2 shell) |
+| Operating system | Windows 10+, macOS 12+ (Apple Silicon; Intel build in CI queue), Linux (deb/rpm/AppImage); PWA in modern browsers |
+| Dependencies | React 19, Vite 6, Tauri 2, mammoth (DOCX import), WebLLM 0.2.84 (optional), zustand; Node ≥ 22 for development |
+| Developer/repository owner | [Author name, ORCID] |
 | Contact email | [email] |
+
+## Highlights
+
+- Local-first, offline CAT environment for English↔Arabic; no cloud, no telemetry
+- Deterministic, dependency-free Arabic sentence segmenter; lossless and idempotent
+- Validated on AraSeg under the shared task's official scorer and protocol
+- 75.73 macro F1 (dev) — best rule-based system, +11.0 over OmegaT's segmenter
+- Train-split error-budget methodology; results reproducible from frozen artifacts
+
+## Abstract
+
+Sentence segmentation is the first processing step of every computer-assisted translation (CAT) pipeline and the unit on which translation memories (TM) are built, yet Arabic lacks the casing and punctuation regularities that make it reliable for English: 39% of gold sentence boundaries in the AraSeg benchmark carry no punctuation at all. We present RDAT, a privacy-first, offline-capable English↔Arabic CAT environment that embeds a deterministic, dependency-free Arabic sentence segmenter (SRX-style ordered rules; protected spans for guillemets and Quranic brackets; guarded attribution-verb, abbreviation, and year-suffix suppression; a Quranic verse-citation rule; paragraph faithfulness; lossless round-trip). We validate the segmenter on AraSeg — the first comprehensive, manually annotated Arabic sentence-segmentation benchmark — under the shared task's official protocol, with headline numbers produced exclusively by the official scorer. A calibration gate reproduces published baselines on all four benchmark variants (max |Δ| = 0.21 macro F1). The segmenter reaches 75.73 macro F1 on the punctuated dev setting — the best rule-based result in the published comparison, 11.0 points above OmegaT 6.1.1's default Arabic segmentation, and within 0.3 F1 of prompted GPT-4.1 — while running offline in milliseconds with no model download. A train-split error-budget methodology (owner-map alignment, boundary-class breakdowns, regression-tested fixes; dev scored once, frozen) improved F1 by +7.61 (Wilcoxon p = 3.4×10⁻⁴). Downstream, RDAT segmentation yields 45.3% exact TM hits versus 0% for paragraph-only segmentation. Results ship as frozen, checksum-manifested artifacts.
+
+**Keywords:** Arabic; sentence segmentation; computer-assisted translation; translation memory; SRX; benchmark evaluation
 
 ---
 
 ## 1. Motivation and significance
 
-Sentence segmentation is the first lossy step of every CAT pipeline: translation segments become the units of translation-memory (TM) storage, editor confirmation, and predictive ghost text. For English, capitalization and consistent full stops make this step nearly solved. For Modern Standard Arabic, neither cue is reliable: 39% of AraSeg gold sentence boundaries carry no punctuation at all, the Arabic comma (،) may or may not mark a boundary, and historical, religious, and literary text often drops punctuation entirely [AraSeg paper]. Existing Arabic segmentation support in CAT tools is either absent or borrowed from generic rule systems that collapse in exactly these conditions (Punkt/PySBD/spaCy score 6.8 macro F1 when punctuation is removed from AraSeg).
+Every CAT pipeline segments the source document before anything else: the resulting segments are the units of TM storage, editor confirmation, match retrieval, and predictive suggestions. For English the step is nearly solved. For Modern Standard Arabic it is not: punctuation is sparse and inconsistently used, the Arabic comma (،) may mark a boundary or not, clause chaining with و/ف/ثم substitutes for sentence-final punctuation, and religious, literary, and historical registers drop punctuation almost entirely. In the AraSeg benchmark — 2,187 documents and 121,623 sentences across eight genres [1] — 39% of gold boundaries have no punctuation, and generic rule systems score 6.8 macro F1 when punctuation is removed.
 
-RDAT (Repository of Digital Arabic Translation [confirm expansion]) is a privacy-first, offline-capable CAT environment built for the English↔Arabic pair. It embeds a custom Arabic sentence segmenter designed for the constraints of professional translation: deterministic output, lossless round-trip (segmentation never alters the source text), paragraph faithfulness, and no model downloads — instant start, zero network, zero telemetry. This paper describes the software and validates its embedded segmenter on the first comprehensive Arabic segmentation benchmark, under the shared task's own protocol.
+Existing CAT support for Arabic segmentation is thin. The leading open-source CAT tool, OmegaT, ships default SRX rules whose Arabic behavior we measure here for the first time (64.72 macro F1 on the punctuated dev setting, Section 3.2). Commercial tools are closed. RDAT was built to close this gap inside a complete translation environment, under constraints that professional and privacy-sensitive users actually face: fully local operation (no cloud, no telemetry), instant start with no model downloads, deterministic and lossless segmentation (source text is never altered), and transparent, extendable rules.
 
 ## 2. Software description
 
 ### 2.1 Architecture
 
-RDAT is a React 19 single-page application packaged three ways from one codebase: a Tauri 2 desktop shell (Rust) for Windows/macOS/Linux, a PWA, and a server-backed deployment. Translation work is stored locally (IndexedDB). LLM assistance (Ollama locally, WebLLM in-browser via WebGPU, or a Gemini fallback) is optional and never required: the core import→segment→translate→confirm→store workflow works fully offline.
+RDAT is a React 19 single-page application packaged three ways from one codebase: a Tauri 2 desktop shell (Rust) for Windows/macOS/Linux, a browser PWA, and a server-backed deployment. All translation work persists locally (IndexedDB). LLM assistance is optional and pluggable (Ollama locally, WebLLM in-browser via WebGPU, or a hosted fallback) and is never required: import → segment → translate → confirm → store works fully offline. Segment-level confirmation feeds a local translation memory; predictive ghost text is gated by match quality before display.
 
 ### 2.2 The embedded Arabic segmenter
 
-The segmenter (`src/lib/segmentation/`, ~1,900 lines of dependency-free TypeScript) runs per import in milliseconds. Its design points:
+The segmenter (`src/lib/segmentation/`, dependency-free TypeScript, ~1,900 lines) runs per document import in milliseconds. Design points:
 
-- **Ordered SRX-style rule table** with Arabic-aware handling: strong terminators (. ! ? ؟ …), weak punctuation that never breaks (، ؛ :), Arabic abbreviation table, year-suffix (هـ/م) handling, Arabic-Indic and Persian numerals.
-- **Protected balanced spans** (« », “ ”, ( ), [ ], ﴿ ﴾) inside which terminators never break — with a defensive cap so an unbalanced quote cannot swallow a document.
-- **Losslessness and idempotence**: `original === roundtrip(segments)`; re-segmentation is stable. Segments carry UTF-16 offsets into the original text.
-- **Soft-split suggestions**: long Arabic sentences receive ranked candidate split points (never auto-applied) surfaced as editor affordances.
-- **Manual overrides**: translator splits/joins are recorded and deterministically re-applied.
+- **Ordered SRX-style rule table** with Arabic-specific handling: strong terminators (. ! ? ؟ …), weak punctuation that never breaks (، ؛ :), an abbreviation table, year-suffix (هـ/م) handling, Arabic-Indic and Persian numerals, decimal/thousand separators.
+- **Protected balanced spans** (« », “ ”, ( ), [ ], ﴿ ﴾) inside which terminators never break, with a defensive cap so an unbalanced quote cannot swallow a document.
+- **Suppression rules with documented guards**: attribution-verb suppression only after closing quotes; abbreviation and year-suffix suppression only for the ambiguous period (a question mark after "778 م" ends the sentence).
+- **A Quranic verse-citation rule**: "( 114 )" ends a sentence (89.2% of such citations on the full train split are gold boundaries; disclosed corpus-level trade-off), suppressed inside protected spans.
+- **Losslessness and idempotence**: `original === roundtrip(segments)`; re-segmentation is stable; segments carry UTF-16 offsets into the original text.
+- **Soft-split suggestions** for long sentences (ranked, never auto-applied) and **manual split/join overrides** that re-apply deterministically.
 
-Two consistency notes from our audit: (i) the import path uses this segmenter exclusively; (ii) the TM query-time splitter (`local-translation-engine.ts`) is currently a simpler regex — flagged for unification in a future release.
+A call-path audit verified that the import path — the code the benchmark measures — is the segmenter users actually run; the TM query-time matcher currently uses a simpler splitter and is scheduled for unification (Section 4).
 
 ### 2.3 Workflow
 
-Import (.txt/.docx) → paragraph-faithful segmentation → per-segment translation with TM lookup (exact/partial/n-gram/sentence-split), optional LLM ghost text with a gating layer, per-segment confirmation → confirmed pairs persist and feed the TM.
+Import (.txt/.docx) → paragraph-faithful segmentation → per-segment translation with TM lookup (exact/partial/n-gram/sentence-split), optional gated ghost text → per-segment confirmation → confirmed pairs persist and feed the TM.
 
 ## 3. Evaluation
 
 ### 3.1 Benchmark and protocol
 
-We evaluate on AraSeg — the first comprehensive, manually annotated Arabic sentence-segmentation benchmark (2,187 documents, 121,623 sentences, eight genres) — introduced with a shared task at ArabicNLP 2026 [AraSeg]. We adopt its official protocol without modification: boundary precision/recall/F1 per document, macro-averaged; the official scorer (`eval.py`, pinned commit) is the sole source of headline numbers. The gated test split is never touched; all results are dev-split. Data is fetched at evaluation time and checksum-pinned, never redistributed (CC-BY-SA-4.0, with BAREC-derived portions).
+We evaluate on AraSeg [1], the first comprehensive, manually annotated Arabic sentence-segmentation benchmark (eight genres; four variants: PA — punctuation and paragraphs given; NP — punctuation without paragraph breaks; NoPnx-PA; NoPnx-NP). The **gated blind test split is never used**; all results are dev split (222 documents per variant; 12,985 gold boundaries in PA). We adopt the shared task's official protocol exactly: boundary precision/recall/F1 per document (sklearn binary, zero-division = 0), macro-averaged over documents; the official scorer (`eval.py`, pinned commit and SHA-256) is the sole source of headline numbers. Data is fetched at evaluation time and checksum-pinned, never redistributed (CC-BY-SA-4.0 with BAREC-derived portions).
 
-**Reproducibility discipline.** We port three lessons from an internal replication: (i) char→token alignment via a per-character owner map (whitespace re-counting famously produced a bogus 0.107 micro-F1 in our prior engine); (ii) a calibration gate — no system number is quoted until published baselines are reproduced through the same scorer; (iii) frozen runs with SHA-256 manifests of every artifact.
+**Calibration gate.** No system number is quoted until published baselines are reproduced through the same scorer. Our harness reproduces the paper's Table 4 on **all four variants**, every value within 0.21 (most within 0.05) of the published value: PA — Punkt 65.18 (Δ−0.02), PySBD 63.31 (Δ+0.21), spaCy 67.29 (Δ−0.01), paragraph-only 45.15 (Δ−0.05); NP — 52.32/52.05/54.31; NoPnx-PA — all 45.20; NoPnx-NP — all 6.81.
 
-**Calibration (gate passed).** Under our harness, the official scorer reproduces the paper's PA-dev values: Punkt 65.18 (Δ−0.02), PySBD 63.31 (Δ+0.21), spaCy 67.29 (Δ−0.01), paragraph-only 45.15 (Δ−0.05).
+**Two scorer defects found and disclosed** [draft issue to organizers]: `eval.py` prints macro recall under the "Precision" label and macro precision under "Recall" (F1 unaffected; confirmed in code and by an all-ones probe), and its CSV loader omits `dtype=str`, letting pandas silently overflow-wrap long binary prediction strings under pandas ≥ 2.3. We run the official script byte-for-byte unmodified behind a two-line environment shim that forces the recommended `dtype`.
 
 ### 3.2 Results
 
-Table 1 (and Fig. 1) compare RDAT against the published baselines. RDAT v0.5.0 reaches **75.73 macro F1 on PA dev** (95% CI [72.69, 78.50]; micro 77.37), ahead of every rule baseline (Punkt 65.2, spaCy 67.3, SaT 66.9, PySBD 63.1) by ≈8.4 points, **ahead of the leading open-source CAT tool OmegaT 6.1.1 by 11.0 points (64.72 with its default Arabic segmentation)**, and within 0.3 F1 of prompted GPT-4.1 (76.0) — while running locally, offline, deterministically, in milliseconds, with no model download. Fine-tuned CAMeLBERT (95.6) remains the encoder ceiling.
+**Table 1 — PA dev, macro F1 per document (official scorer).** Reproduced baselines in parentheses; other rows from the AraSeg paper.
 
-RDAT's profile follows the benchmark's hardness structure (Fig. 2): paragraph boundaries (37% of gold) and terminal boundaries are caught perfectly (paragraph-faithful design), punctuation-based boundaries at 98.6% recall, and the unpunctuated word-based class (31%) at 0% — the known ceiling for punctuation-driven rules and the domain of trained models. In the punctuation-free conditions RDAT reduces exactly to the paragraph-breaks baseline (45.20 in NoPnx-PA) and the rule floor (6.81 in NoPnx-NP), as expected and as published for generic rule systems.
+| System | PA dev macro F1 |
+|---|---:|
+| Paragraph breaks only | 45.2 (45.15) |
+| NLTK Punkt (trained per condition) | 65.2 (65.18) |
+| PySBD 0.3.4 (ar) | 63.1 (63.31) |
+| spaCy sentencizer | 67.3 (67.29) |
+| **OmegaT 6.1.1 (default ar segmentation)** | **64.72** |
+| SaT | 66.9 |
+| GPT-4.1 (prompted) | 76.0 |
+| GPT-5.5 (prompted) | 76.2 |
+| Gemini-3.1-Pro (prompted) | 76.8 |
+| Dependency-parser model | 94.7 |
+| Fine-tuned CAMeLBERT | 95.6 |
+| **RDAT (rules, this paper)** | **75.73** |
 
-**Error-budget methodology (train-derived, +7.6 F1).** We instrument the harness to dump every false negative/positive with token context and a boundary-class label (terminal/paragraph/punctuation/word). Tuning exclusively on the full train split (1,703 documents; dev scored once, frozen), three fixes emerged in one iteration: (1) restoring the closing-quote guard on the attribution-verb rule, which previously suppressed *every* break before قال/سأل/… ("انتهى الاجتماع أمس. قال الوزير…" stayed one segment); (2) restricting abbreviation/year-suffix suppression to the ambiguous period (a "؟" after "عام 778 م" is a question); (3) a Quranic verse-citation rule — "( 114 )" ends a sentence (89.2% gold-boundary rate on train; disclosed trade-off). Train F1: 69.08→74.67; punctuation-class recall 82.1%→98.6%; precision held (93.41). Dev: **+7.61 macro F1 (95% CI [+4.37, +11.05], Wilcoxon p = 3.4e-4)**. Per-genre (Table 4), the citation rule lifts Religion 45.0→78.8.
+RDAT reaches **75.73 macro F1** (95% CI [72.69, 78.50]; micro 77.37; P 91.63, R 71.12) — the best rule-based result in the comparison, 11.0 points above OmegaT's default Arabic segmentation (the CAT-tool baseline), and within 0.3 F1 of prompted GPT-4.1 while running offline, deterministically, in milliseconds, with no model download. Fine-tuned CAMeLBERT (95.6) remains the encoder ceiling. Across variants, RDAT scores 62.93 (NP), 45.20 (NoPnx-PA — exactly the paragraph-breaks baseline, as its paragraph-faithful design predicts), and 6.81 (NoPnx-NP — the rule floor shared by all generic rule systems).
 
-### 3.3 Downstream effect on TM retrieval
+### 3.3 Error-budget methodology and improvement
 
-Does segmentation quality matter inside the tool? We construct 300 four-sentence paragraphs from OPUS-100 ar-en pairs (gold segmentation known exactly), fix a TM keyed by gold Arabic segments, and measure retrieval under three segmentation conditions (Table 5, Fig. 4): RDAT segmentation yields **45.3% exact TM hits** (vs 0% paragraph-only) with mean top-1 fuzzy score 0.768 (vs 0.478), and reduces manual split/merge friction (2.93 vs 3.00 ops/paragraph — capped by OPUS-100's largely unpunctuated translationese, consistent with the word-boundary ceiling). [Authors may prefer replacing this synthetic protocol with in-vivo TM logs before submission.]
+The harness dumps every false negative/positive with token context and a boundary-class label (terminal / paragraph / punctuation / word-based), enabling an error budget. Rules were tuned **exclusively on the full train split** (1,703 documents; the dev split was scored once, frozen). Three targeted, regression-tested fixes emerged: (1) restoring the closing-quote guard on the attribution-verb rule, which previously suppressed *every* break before قال/سأل/…; (2) restricting abbreviation and year-suffix suppression to the ambiguous period ("عام 778 م؟" is a question); (3) the verse-citation rule of §2.2. Train macro F1 improved 69.08 → 74.67 with precision held (93.90 → 93.41). On dev, the improvement is **+7.61 macro F1** (95% paired-bootstrap CI [+4.37, +11.05]; Wilcoxon signed-rank p = 3.4×10⁻⁴; n = 222 documents; 31 improved, 22 degraded, 169 unchanged).
+
+**Table 2 — PA dev recall by gold-boundary class.**
+
+| Class | Gold count | Before | After |
+|---|---:|---:|---:|
+| Terminal | 222 | 100.0% | 100.0% |
+| Paragraph | 4,844 | 100.0% | 100.0% |
+| Punctuation-based | 3,956 | 72.5% | **98.5%** |
+| Word-based | 3,963 | 0.0% | 0.0% |
+
+The word-based class (39% of AraSeg gold boundaries; no punctuation) is the known ceiling of deterministic rules and the domain of trained models. Per-genre, the verse-citation rule lifts Religion from 45.0 to 78.8 macro F1; Poetry reaches 99.1 (verse markers act as paragraph boundaries); Education (62.3) remains hardest for rules because exam-style option lists create word-based boundaries.
+
+### 3.4 Downstream effect on TM retrieval
+
+To quantify why segmentation accuracy matters inside the tool, we construct 300 four-sentence paragraphs from OPUS-100 ar-en pairs (gold segmentation known exactly; construction disclosed), fix a TM keyed by gold Arabic segments, and measure retrieval under three segmentation conditions. RDAT segmentation yields **45.3% exact TM hits** (paragraph-only: 0%), mean top-1 fuzzy score 0.768 (vs 0.478), usable-suggestion rate 52.9% at τ = 0.8 (vs 2.0%), and reduces manual split/merge friction (2.93 vs 3.00 operations per paragraph — the absolute reduction is capped by OPUS-100's largely unpunctuated translationese, consistent with the word-boundary ceiling). The gold condition (100% exact, zero friction) validates the harness.
+
+### 3.5 Reproducibility and results availability
+
+All results ship as frozen artifacts with SHA-256 manifests (`bench/araseg/results/`; `RESULTS-INDEX.md` for reviewers): per-run metric JSONs, official-scorer outputs, prediction CSVs in the scorer's format, and per-run metadata (git SHA, rule-file hashes, commands; large error dumps stay local to avoid redistributing corpus text). A clean-room reproduction on the released v0.4.4-rc1 tag — fresh clone, freshly fetched data (byte-identical to the frozen snapshots' checksums), fresh dependency install — reproduced macro F1 **identically on all four variants**, confirmed by the official scorer. The harness includes 33 offline unit tests (owner-map alignment fixtures covering diacritics, bidi marks, astral characters, and paragraph-marker tokens) plus the suite's 95 segmentation regression cases; both run in CI.
 
 ## 4. Limitations
 
-Word-based boundaries (unpunctuated clause ends) are outside reach for deterministic rules — this is the gap to encoders, and we publish it rather than hide it. The blind test split was not used (gated); we request access for a final comparable run [or: score via the shared task infrastructure]. Our evaluation is dev-only. The TM retrieval protocol is synthetic (constructed paragraphs); it measures retrieval sensitivity to segmentation, not corpus coherence. The TM query splitter is not yet unified with the segmenter.
+The word-based boundary class (0% recall for rules) is the fundamental gap to encoders; we publish it rather than tune against dev. The blind test split is gated and unused; dev-only results are stated as such (a final comparable test run is planned via the organizers). The TM-retrieval protocol is synthetic (constructed paragraphs); it measures retrieval sensitivity to segmentation, not corpus coherence. The TM query-time splitter is not yet unified with the benchmarked segmenter. Prompted LLM and fine-tuned encoder baselines require infrastructure RDAT deliberately forgoes; the comparison concerns accuracy under deployment constraints, not raw capability.
 
 ## 5. Conclusions and future work
 
-RDAT demonstrates that a carefully engineered deterministic segmenter — validated under a shared-task protocol with calibration and error-budget discipline — is competitive with prompted LLMs on punctuated Arabic while satisfying privacy-first, offline, instant-start constraints that LLM and encoder approaches cannot. Future work: unifying the TM query splitter with the segmenter; an optional high-accuracy mode backed by the MIT-licensed AraSeg CAMeLBERT checkpoints (reported at 0.9565 macro F1); word-boundary heuristics; and a full user study of the confirmation workflow.
+RDAT demonstrates that a carefully engineered deterministic segmenter — validated under a shared-task protocol with a calibration gate, train-split error budgeting, and frozen reproducible artifacts — is competitive with prompted LLMs on punctuated Arabic while satisfying privacy-first, offline, instant-start constraints that model-based approaches cannot. Future work: unifying the TM query splitter with the segmenter; an optional high-accuracy mode backed by the MIT-licensed AraSeg CAMeLBERT checkpoints (0.9565 macro F1 on dev, reported by their authors); conservative word-boundary heuristics; a user study of the confirmation workflow; and a final comparable run on the gated test split.
 
-## References (to finalize)
+## References
 
-1. Elkholy, M., Elmadani, K., Habash, N., Alhafni, B. Arabic Sentence Segmentation Across Genres and Punctuation Conditions. Findings of EMNLP 2026. arXiv:2606.08025.
-2. AraSeg Shared Task 2026. https://github.com/mbzuai-nlp/araseg-shared-task-2026 (scorer, MIT); data: HF MBZUAI/AraSeg-2026-Shared-Task-* (CC-BY-SA-4.0).
-3. Kiss, T., Strunk, J. (2006). Unsupervised multilingual sentence boundary detection. Computational Linguistics 32(4) [Punkt].
-4. Gilardi & Alumäi / PySBD: Saini, S. et al. pysbd. https://github.com/nipunsadvilkar/pysbd
-5. spaCy. https://spacy.io
-6. Zhang, B. et al. (2020). Improving Massively Multilingual NMT and Zero-Shot Translation (OPUS-100). ACL.
-7. Tauri. https://tauri.app
-8. SRX (Segmentation Rules eXchange), LISA standard.
-9. CAMeLBERT: Abdelali, A. et al. (2021). CAMeLBERT. LREC.
-
----
-
-### Submission checklist (see RELEASE-CHECKLIST.md)
-- [ ] Zenodo DOI for v0.5.0 (versioned, MIT) → fill metadata block
-- [ ] Graphical abstract from `manuscript/figures/fig-variants-before-after.png`
-- [ ] Word count ≤ 3,000 (current draft ~[TBD] — trim §2.1/§2.3 if over)
-- [ ] Author names/ORCID/contact
-- [ ] Verify current SoftwareX author guide (3,000-word limit per official copy; re-verify at submission)
+1. M. Elkholy, K. Elmadani, N. Habash, B. Alhafni. Arabic Sentence Segmentation Across Genres and Punctuation Conditions. Findings of EMNLP 2026. arXiv:2606.08025.
+2. AraSeg Shared Task 2026 (scorer, MIT): github.com/mbzuai-nlp/araseg-shared-task-2026. Data: HF MBZUAI/AraSeg-2026-Shared-Task-* (CC-BY-SA-4.0).
+3. T. Kiss, J. Strunk. Unsupervised multilingual sentence boundary detection. Computational Linguistics 32(4), 2006 (Punkt).
+4. pysbd — S. Saini et al. github.com/nipunsadvilkar/pysbd (0.3.4).
+5. spaCy. explosion.ai/spacy.
+6. OmegaT — The Free Translation Memory Tool, v6.1.1. omegat.org (GPL; default segmentation rules).
+7. B. Zhang et al. Improving Massively Multilingual NMT and Zero-Shot Translation. ACL 2020 (OPUS-100).
+8. SRX — Segmentation Rules eXchange, LISA standard.
+9. A. Abdelali et al. CAMeLBERT: A Suite of BERT Models for Arabic. LREC 2021.
+10. Tauri. tauri.app (v2).
