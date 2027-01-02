@@ -4,6 +4,10 @@ Protocol-compliant evaluation harness for RDAT's embedded Arabic sentence
 segmenter (`src/lib/segmentation/`) against **AraSeg** — the benchmark corpus
 of the Arabic Sentence Segmentation Shared Task 2026 (ArabicNLP @ EMNLP 2026).
 
+The software evaluated here (RDAT v0.4.4-rc1) is archived on Zenodo:
+**DOI [10.5281/zenodo.21256765](https://doi.org/10.5281/zenodo.21256765)** ·
+source: https://github.com/waleedmandour/rdat
+
 Supersedes `scripts/benchmark-segmentation.ts` (pooled micro-only metric,
 approximate alignment, and a terminal-boundary crediting bug — see
 *History* below).

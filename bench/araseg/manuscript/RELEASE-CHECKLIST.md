@@ -5,11 +5,11 @@
 - [ ] Tag `v0.4.4-rc1` on main after merge (release.yml builds installers automatically)
 - [ ] Verify release artifacts (exe/dmg/deb/rpm/AppImage/PWA zip)
 
-## 2. Zenodo archival (SoftwareX requires a permanent, citable link)
-- [ ] Create a Zenodo release pointing at the GitHub repo (github.com → releases → Zenodo integration, or manual upload)
-- [ ] Mint a **versioned DOI** for v0.4.4-rc1 (concept DOI for all versions)
-- [ ] Record both DOIs in the manuscript metadata block (draft maintained outside the repo)
-- [ ] Confirm Zenodo license = MIT; include `bench/araseg/README.md` in the deposit
+## 2. Zenodo archival — DONE 2027-01-02
+- [x] Zenodo record minted: **DOI [10.5281/zenodo.21256765](https://doi.org/10.5281/zenodo.21256765)** (resolves via doi.org)
+- [x] Recorded in the repo README (badge + Citation section) and in `bench/araseg/README.md`
+- [ ] Confirm the Zenodo record's metadata lists version v0.4.4-rc1, license MIT, and includes `bench/araseg/README.md` + frozen results in the deposit
+- [ ] Record the DOI in the manuscript metadata block (draft maintained outside the repo)
 
 ## 3. Organizer bug report (eval.py)
 - [ ] Verify the upstream scorer is unchanged at the pin commit (8f832c29); if fixed upstream, update `python/pin.json` + rerun the gate
