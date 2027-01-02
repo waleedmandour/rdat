@@ -1,8 +1,21 @@
 # ARASEG PA Benchmark — RDAT Arabic Segmenter
 
+> ⚠️ **SUPERSEDED (2027-01-01).** This document is retained for history.
+> Its numbers are **micro** (pooled — not comparable to the paper's macro
+> Table 4), use an approximate alignment, and omit the document-terminal
+> boundary (one FN per document). The protocol-compliant harness is
+> `bench/araseg/`; quotable numbers require the official scorer — see
+> `bench/araseg/README.md`.
+
 ## Attribution
 
-Benchmark evaluated on [ARASEG](https://github.com/NAMAA-ORG/NAMAA-Community-AraSeg-2026) (NAMAA-Community, 2026), developed by MBZUAI and NYU Abu Dhabi for the AraSeg 2026 Shared Task. Dataset: [MBZUAI/AraSeg-2026-Shared-Task-PA](https://huggingface.co/datasets/MBZUAI/AraSeg-2026-Shared-Task-PA) (public, not gated).
+Benchmark evaluated on the **AraSeg** benchmark corpus — Elkholy, Elmadani,
+Habash & Alhafni (2026), *Arabic Sentence Segmentation Across Genres and
+Punctuation Conditions* (Findings of EMNLP 2026), MBZUAI / NYU Abu Dhabi.
+Scorer: [mbzuai-nlp/araseg-shared-task-2026](https://github.com/mbzuai-nlp/araseg-shared-task-2026).
+Dataset: [MBZUAI/AraSeg-2026-Shared-Task-PA](https://huggingface.co/datasets/MBZUAI/AraSeg-2026-Shared-Task-PA) (CC-BY-SA-4.0, public, not gated).
+NAMAA-Community is a shared-task participant, **not** the dataset source
+(an earlier version of this file misattributed the corpus).
 
 ## Setup
 

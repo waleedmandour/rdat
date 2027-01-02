@@ -1,0 +1,104 @@
+{
+ "task": "PA",
+ "split": "dev",
+ "documents": 222,
+ "protocol": "owner-map credit on dataset text; punkt/spacy per-paragraph with forced paragraph-end boundary; pysbd(ar) full-text; punkt trained on train split (174-doc shared-task sample, disclosed); doc end forced as boundary; OFFICIAL scorer as the source of numbers",
+ "gate_tolerance": 0.5,
+ "paper_values": {
+  "punkt": 65.2,
+  "pysbd": 63.1,
+  "spacy": 67.3,
+  "para": 45.2
+ },
+ "results": {
+  "punkt": {
+   "official": {
+    "task": "PA",
+    "split": "dev",
+    "official_printed": {
+     "Precision": 62.67,
+     "Recall": 85.78,
+     "F1": 65.18
+    },
+    "corrected": {
+     "macro_precision": 85.78,
+     "macro_recall": 62.67,
+     "macro_f1": 65.18
+    },
+    "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+   },
+   "macro_f1": 65.18,
+   "paper_macro_f1": 65.2,
+   "delta_vs_paper": -0.01999999999999602,
+   "gate": "PASS",
+   "alignment_unfound_tokens": 0
+  },
+  "pysbd": {
+   "official": {
+    "task": "PA",
+    "split": "dev",
+    "official_printed": {
+     "Precision": 62.11,
+     "Recall": 81.19,
+     "F1": 63.31
+    },
+    "corrected": {
+     "macro_precision": 81.19,
+     "macro_recall": 62.11,
+     "macro_f1": 63.31
+    },
+    "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+   },
+   "macro_f1": 63.31,
+   "paper_macro_f1": 63.1,
+   "delta_vs_paper": 0.21000000000000085,
+   "gate": "PASS",
+   "alignment_unfound_tokens": 0
+  },
+  "spacy": {
+   "official": {
+    "task": "PA",
+    "split": "dev",
+    "official_printed": {
+     "Precision": 62.77,
+     "Recall": 89.82,
+     "F1": 67.29
+    },
+    "corrected": {
+     "macro_precision": 89.82,
+     "macro_recall": 62.77,
+     "macro_f1": 67.29
+    },
+    "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+   },
+   "macro_f1": 67.29,
+   "paper_macro_f1": 67.3,
+   "delta_vs_paper": -0.009999999999990905,
+   "gate": "PASS",
+   "alignment_unfound_tokens": 0
+  },
+  "para": {
+   "official": {
+    "task": "PA",
+    "split": "dev",
+    "official_printed": {
+     "Precision": 33.62,
+     "Recall": 100.0,
+     "F1": 45.15
+    },
+    "corrected": {
+     "macro_precision": 100.0,
+     "macro_recall": 33.62,
+     "macro_f1": 45.15
+    },
+    "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+   },
+   "macro_f1": 45.15,
+   "paper_macro_f1": 45.2,
+   "delta_vs_paper": -0.05000000000000426,
+   "gate": "PASS",
+   "alignment_unfound_tokens": 0
+  }
+ },
+ "gate": "PASS"
+}

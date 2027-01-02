@@ -1,0 +1,7 @@
+{
+  "data-checksums.txt": "6c17edcab50d19d78491e3f6e31521193afa00ddcc7c381c7ff4a0cd7791dc19",
+  "meta.json": "5b1182e6c4dd28340a982de90c48141b78f1d5d685cf7b5da05d3030de70e0bd",
+  "predictions-PA.csv": "d375cc61b492ace66374cf794daa10b4b116802abdf9bbb0c7bb783626278fab",
+  "seg_errors-PA.json": "fe5f9ffa711b611ce956bf34bcc9e69a63416804eed6d61d6b95bff0d8bbefcc",
+  "seg_intrinsic-PA.json": "960b589d7ec4857f6c5f93e01c1695d4ba11e63ad2283d2be8514f04c9e07828"
+}

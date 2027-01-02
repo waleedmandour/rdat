@@ -1,0 +1,17 @@
+{
+ "run": "calibration-20270101",
+ "date": "2027-01-01",
+ "description": "Phase-2 calibration gate: NLTK Punkt (trained per variant on the shared-task train sample), PySBD 0.3.4 (ar), spaCy blank-ar sentencizer, paragraph-only baseline — all four AraSeg variants, scored through the official scorer.",
+ "command": "venv/bin/python bench/araseg/python/calibrate_baselines.py --task <V> --dev bench/araseg/data/<V>.dev.jsonl --punkt-train bench/araseg/data/<V>.train.jsonl --out-dir bench/araseg/results/calibration-20270101",
+ "tool_versions": {
+  "python": "3.12.16",
+  "nltk": "3.10.4",
+  "pysbd": "0.3.4",
+  "scorer": "araseg-shared-task-2026@8f832c29 (sha256-pinned in python/pin.json)",
+  "spacy": "3.8.21"
+ },
+ "inputs": {
+  "data_pin_file": "bench/araseg/data/SHA256SUMS.txt (local-only; data never committed)",
+  "sha256sums": "ec351d0990bef8c5ec35f8b1b3ded65a1b7b09e6109d654ef771d26d339b348a  NP.train.jsonl\nbf3069b149dc1032fd631ab1507e5eec3cc261d3bf56597af1d9c15a017b4c38  NP.dev.jsonl\n379a3886bcb1b613e10e4cec95dcd03eb6b275326027744e37bfb51c890df633  NoPnx-PA.train.jsonl\nc121d2b5c7aec8280881ac3458e42d0a41a422298a354b234bf8b350a454ccde  NoPnx-PA.dev.jsonl\nab2b2849f9e5b29158f2d2de9b12d06c1543a132b4fc40cf48cd2cd3ce2cc48d  NoPnx-NP.train.jsonl\nfe6f70314446a55dac1d1e8377b39fc5e09188054fe09819388c418ce6009218  NoPnx-NP.dev.jsonl"
+ }
+}

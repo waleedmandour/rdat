@@ -2,26 +2,27 @@
 
 **Professional Bidirectional English↔Arabic Computer-Assisted Translation (CAT) Environment**
 
-[![Version](https://img.shields.io/badge/Version-0.4.3-6366f1?logo=semver&logoColor=white)](https://github.com/waleedmandour/rdat/releases/tag/v0.4.3)
+[![Version](https://img.shields.io/badge/Version-0.4.4--rc1-6366f1?logo=semver&logoColor=white)](https://github.com/waleedmandour/rdat/releases/tag/v0.4.4-rc1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21256765.svg)](https://doi.org/10.5281/zenodo.21256765)
 [![Tauri 2](https://img.shields.io/badge/Tauri-2.x-FFC131?logo=tauri&logoColor=white)](https://v2.tauri.app)
 [![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-22c55e?logo=ollama&logoColor=white)](https://ollama.com)
 [![PWA Ready](https://img.shields.io/badge/PWA-Optional-6366f1?logo=pwa&logoColor=white)](https://github.com/waleedmandour/rdat)
 [![CI](https://github.com/waleedmandour/rdat/actions/workflows/ci.yml/badge.svg)](https://github.com/waleedmandour/rdat/actions/workflows/ci.yml)
 
-### Download v0.4.3
+### Download v0.4.4-rc1 (pre-release)
 
 | Platform | Artifact | Size |
 |----------|----------|------|
-| **Windows** (x64) | [RDAT.Copilot_0.4.3_x64-setup.exe](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/RDAT.Copilot_0.4.3_x64-setup.exe) | ~6 MB |
-| **macOS** (Apple Silicon) | [RDAT.Copilot_0.4.3_aarch64.dmg](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/RDAT.Copilot_0.4.3_aarch64.dmg) | ~10 MB |
-| **macOS** (Intel) | [RDAT.Copilot_0.4.3_x64.dmg](https://github.com/waleedmandour/rdat/releases/tag/v0.4.3) | — |
-| **Linux** (.deb) | [RDAT.Copilot_0.4.3_amd64.deb](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/RDAT.Copilot_0.4.3_amd64.deb) | ~7 MB |
-| **Linux** (.rpm) | [RDAT.Copilot-0.4.3-1.x86_64.rpm](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/RDAT.Copilot-0.4.3-1.x86_64.rpm) | ~7 MB |
-| **Linux** (.AppImage) | [RDAT.Copilot_0.4.3_amd64.AppImage](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/RDAT.Copilot_0.4.3_amd64.AppImage) | ~84 MB |
-| **PWA** (browser) | [rdat-v0.4.3-pwa.zip](https://github.com/waleedmandour/rdat/releases/download/v0.4.3/rdat-v0.4.3-pwa.zip) | ~4 MB |
+| **Windows** (x64) | [RDAT.Copilot_0.4.4-rc1_x64-setup.exe](https://github.com/waleedmandour/rdat/releases/download/v0.4.4-rc1/RDAT.Copilot_0.4.4-rc1_x64-setup.exe) | ~6 MB |
+| **macOS** (Apple Silicon) | [RDAT.Copilot_0.4.4-rc1_aarch64.dmg](https://github.com/waleedmandour/rdat/releases/download/v0.4.4-rc1/RDAT.Copilot_0.4.4-rc1_aarch64.dmg) | ~10 MB |
+| **macOS** (Intel) | [Release page](https://github.com/waleedmandour/rdat/releases/tag/v0.4.4-rc1) | pending in CI |
+| **Linux** (.deb) | [RDAT.Copilot_0.4.4-rc1_amd64.deb](https://github.com/waleedmandour/rdat/releases/download/v0.4.4-rc1/RDAT.Copilot_0.4.4-rc1_amd64.deb) | ~7 MB |
+| **Linux** (.rpm) | [RDAT.Copilot-0.4.4-rc1-1.x86_64.rpm](https://github.com/waleedmandour/rdat/releases/download/v0.4.4-rc1/RDAT.Copilot-0.4.4-rc1-1.x86_64.rpm) | ~7 MB |
+| **Linux** (.AppImage) | [RDAT.Copilot_0.4.4-rc1_amd64.AppImage](https://github.com/waleedmandour/rdat/releases/download/v0.4.4-rc1/RDAT.Copilot_0.4.4-rc1_amd64.AppImage) | ~83 MB |
+| **PWA** (browser) | [Release page](https://github.com/waleedmandour/rdat/releases/tag/v0.4.4-rc1) | pending for this pre-release |
 
-> v0.4.3 is a **pre-release**. See [What's New in v0.4.3](#whats-new-in-v043) below.
+> v0.4.4-rc1 is a **pre-release** — it embeds the benchmark-validated Arabic segmenter (75.73 macro F1 on AraSeg PA dev; see [bench/araseg](bench/araseg/README.md)). Release notes: see the [release page](https://github.com/waleedmandour/rdat/releases/tag/v0.4.4-rc1); earlier: [What's New in v0.4.3](#whats-new-in-v043).
 
 ---
 
@@ -729,7 +730,11 @@ For architectural details, adapter patterns, and migration notes, see [TAURI-MIG
 
 If you use RDAT: Translation Copilot in academic work, please cite:
 
-> Mandour, W. (2026). *RDAT: Translation Copilot (Version 0.3.1)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21256765
+> Mandour, W. (2027). *RDAT: Translation Copilot (Version 0.4.4-rc1)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21256765
+>
+> Source code: https://github.com/waleedmandour/rdat (archived on Zenodo, DOI [10.5281/zenodo.21256765](https://doi.org/10.5281/zenodo.21256765))
+
+The Arabic sentence-segmentation benchmark harness and all frozen evaluation artifacts described in [`bench/araseg/README.md`](bench/araseg/README.md) are part of this archive.
 
 ---
 

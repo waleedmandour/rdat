@@ -1,0 +1,12 @@
+{
+  "runId": "run-20270101-v050-fix1-dev",
+  "gitSha": "c9b3595",
+  "utcDate": "2027-01-01T06:23:03.678Z",
+  "command": "npx tsx bench/araseg/benchmark-araseg.ts --all --split dev --run-id run-20270101-v050-fix1-dev",
+  "dataFile": null,
+  "nodeVersion": "v24.24.0",
+  "ruleFiles": {
+    "src/lib/segmentation/arabic-rules.ts": "c9fac1ca25289a08b4089c576c8dd76ef252229ded44367cc646236be000264e",
+    "src/lib/segmentation/orchestrator.ts": "8d2a76526708e66388c952621325b0543de8da6c130e867d2cf884a4574a3d9e"
+  }
+}

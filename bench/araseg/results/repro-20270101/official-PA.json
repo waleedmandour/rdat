@@ -1,0 +1,15 @@
+{
+  "task": "PA",
+  "split": "dev",
+  "official_printed": {
+    "Precision": 71.12,
+    "Recall": 91.63,
+    "F1": 75.73
+  },
+  "corrected": {
+    "macro_precision": 91.63,
+    "macro_recall": 71.12,
+    "macro_f1": 75.73
+  },
+  "note": "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (pin.json commit). F1 unaffected."
+}

@@ -1,0 +1,10 @@
+{
+  "comment": "Pinned copy of the official AraSeg scorer. Verify sha256 before every run; if the upstream file changes, re-pin with a new commit sha and record it here and in the run manifest.",
+  "commit": "8f832c2947d09301d842f85255cf8844f3f28b07",
+  "url": "https://raw.githubusercontent.com/mbzuai-nlp/araseg-shared-task-2026/8f832c2947d09301d842f85255cf8844f3f28b07/scripts/eval.py",
+  "sha256": "1a86132ff169903ef2f87aee01e99bcdb06d57d905aa5f10a99ba7ec5dc58a2d",
+  "known_issues": [
+    "eval.py prints macro_recall under 'Precision' and macro_precision under 'Recall' (lines 91-92). F1 unaffected. See ORGANIZER-BUG-REPORT.md.",
+    "macro_f1 = mean of per-document f1_score values (not the harmonic mean of macro P and R)."
+  ]
+}

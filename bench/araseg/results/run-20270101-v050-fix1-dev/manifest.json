@@ -1,0 +1,20 @@
+{
+  "data-checksums.txt": "077821539aa71652a7f7730676fac7d3cf539d8f7d42be4d4f98ba3c4d2763ee",
+  "meta.json": "17fe4a2a1711795e5f4b56e9fa5e2a2395a6b75f90d78a892afc8ce3564d5156",
+  "official-NP.json": "b5c79ab3deaf0ab1bafec3fd13aa38e5b3002a652dae3b42ce66251c793ac237",
+  "official-NoPnx-NP.json": "e190c4fcd843d1e43d8d907fad5467152140ed107f021b5a51fa5c1269100e3e",
+  "official-NoPnx-PA.json": "511270162158a285749a87f10078630ad7f705bdef6ba0011d67e22dbeae956a",
+  "official-PA.json": "f7c7f6d9033019bca760e34a9a54d70a01cfe8f8b8d4ab118ac91b3215b27040",
+  "predictions-NP.csv": "2a23e49d0e01cf6fc02a6f5cb8fa0e7ceed64c0454473bcc2f645be19cdb5f8a",
+  "predictions-NoPnx-NP.csv": "5dbe54173d09ecd7299ac83d439fff1c4c4d65355ec9410e95a2eaa68a9e3840",
+  "predictions-NoPnx-PA.csv": "4220b253d5067e2f291a58319b7cebdd8c9d10438857636b4fc0b788aec7509e",
+  "predictions-PA.csv": "e1645bb5f27c38f7ec37f655f88dd12c0c58fce648a2651cc735b2923b5d2bc9",
+  "seg_errors-NP.json": "b0937d58695e631fbc24f034c1c856deef87142de86b74f34437ad5622c56ea3",
+  "seg_errors-NoPnx-NP.json": "f2de1365450e5a77f2a72e17ae906c43e1bf2ae728310676ff988c714f73fd61",
+  "seg_errors-NoPnx-PA.json": "2cd8c6478fef3cee415f7ce27c5da631636dbfaea8c81c1097e739747dd7f2b5",
+  "seg_errors-PA.json": "4f368040f1c4858a20d6a49670f22c849f24a536040a9a3f4b1e0dd385627bab",
+  "seg_intrinsic-NP.json": "0acf4832a0207a49fddfd6d49c1f3a5a85b15c6962fa7e0d6386dc77abafe93b",
+  "seg_intrinsic-NoPnx-NP.json": "07ab96831f3f55154d8cd28e9001bf83788f5b709d523029d8cf4c07fc846368",
+  "seg_intrinsic-NoPnx-PA.json": "eedde9c956549748e9176ef40b47109cd86952ab01e90dbeb5bb6320e2e4ca0f",
+  "seg_intrinsic-PA.json": "9e45368350ae66927c09deca76f03153dc74ad0c363b108a64302903a1738fc5"
+}

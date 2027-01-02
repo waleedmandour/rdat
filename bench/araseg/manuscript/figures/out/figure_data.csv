@@ -1,0 +1,93 @@
+figure,series,category,value,source
+fig1,Paragraph breaks only,PA,45.15,repository run
+fig1,PySBD,PA,63.31,repository run
+fig1,OmegaT 6.1.1 (default rules),PA,64.72,repository run
+fig1,NLTK Punkt,PA,65.18,repository run
+fig1,SaT*,PA,66.9,AraSeg paper
+fig1,spaCy sentencizer,PA,67.29,repository run
+fig1,RDAT v0.4.3,PA,68.12,repository run
+fig1,RDAT v0.4.4-rc1,PA,75.73,repository run
+fig1,GPT-4.1*,PA,76.0,AraSeg paper
+fig1,GPT-5.5*,PA,76.2,AraSeg paper
+fig1,Gemini-3.1-Pro*,PA,76.8,AraSeg paper
+fig1,Parser*,PA,94.7,AraSeg paper
+fig1,CAMeLBERT*,PA,95.6,AraSeg paper
+fig2,Paragraph only,PA,45.15,repository run
+fig2,NLTK Punkt,PA,65.18,repository run
+fig2,PySBD,PA,63.31,repository run
+fig2,spaCy,PA,67.29,repository run
+fig2,OmegaT,PA,64.72,repository run
+fig2,RDAT v0.4.3,PA,68.12,repository run
+fig2,RDAT v0.4.4-rc1,PA,75.73,repository run
+fig2,SaT*,PA,66.9,AraSeg paper
+fig2,CAMeLBERT*,PA,95.6,AraSeg paper
+fig2,Paragraph only,NP,6.8,repository run
+fig2,NLTK Punkt,NP,52.32,repository run
+fig2,PySBD,NP,52.05,repository run
+fig2,spaCy,NP,54.31,repository run
+fig2,RDAT v0.4.3,NP,55.05,repository run
+fig2,RDAT v0.4.4-rc1,NP,62.93,repository run
+fig2,SaT*,NP,60.9,AraSeg paper
+fig2,CAMeLBERT*,NP,93.4,AraSeg paper
+fig2,Paragraph only,NoPnx-PA,45.2,repository run
+fig2,NLTK Punkt,NoPnx-PA,45.2,repository run
+fig2,PySBD,NoPnx-PA,45.2,repository run
+fig2,spaCy,NoPnx-PA,45.2,repository run
+fig2,RDAT v0.4.3,NoPnx-PA,45.2,repository run
+fig2,RDAT v0.4.4-rc1,NoPnx-PA,45.2,repository run
+fig2,SaT*,NoPnx-PA,64.9,AraSeg paper
+fig2,CAMeLBERT*,NoPnx-PA,88.3,AraSeg paper
+fig2,Paragraph only,NoPnx-NP,6.81,repository run
+fig2,NLTK Punkt,NoPnx-NP,6.81,repository run
+fig2,PySBD,NoPnx-NP,6.81,repository run
+fig2,spaCy,NoPnx-NP,6.81,repository run
+fig2,RDAT v0.4.3,NoPnx-NP,6.81,repository run
+fig2,RDAT v0.4.4-rc1,NoPnx-NP,6.81,repository run
+fig2,SaT*,NoPnx-NP,52.5,AraSeg paper
+fig2,CAMeLBERT*,NoPnx-NP,84.8,AraSeg paper
+fig3,Paragraph only,recall,33.62,repository run
+fig3,Paragraph only,precision,100.0,repository run
+fig3,NLTK Punkt,recall,62.67,repository run
+fig3,NLTK Punkt,precision,85.78,repository run
+fig3,PySBD,recall,62.11,repository run
+fig3,PySBD,precision,81.19,repository run
+fig3,spaCy,recall,62.77,repository run
+fig3,spaCy,precision,89.82,repository run
+fig3,OmegaT,recall,62.42,repository run
+fig3,OmegaT,precision,85.01,repository run
+fig3,RDAT v0.4.3,recall,63.06,repository run
+fig3,RDAT v0.4.3,precision,92.06,repository run
+fig3,RDAT v0.4.4-rc1,recall,71.12,repository run
+fig3,RDAT v0.4.4-rc1,precision,91.63,repository run
+fig4_boundary_recall,v0.4.3,terminal,100,repository run
+fig4_boundary_recall,v0.4.4-rc1,terminal,100,repository run
+fig4_boundary_recall,v0.4.3,paragraph,100,repository run
+fig4_boundary_recall,v0.4.4-rc1,paragraph,100,repository run
+fig4_boundary_recall,v0.4.3,punctuation,72.52,repository run
+fig4_boundary_recall,v0.4.4-rc1,punctuation,98.53,repository run
+fig4_boundary_recall,v0.4.3,word,0,repository run
+fig4_boundary_recall,v0.4.4-rc1,word,0,repository run
+fig5_genre,v0.4.3,Poetry,99.12,repository run
+fig5_genre,v0.4.4-rc1,Poetry,99.12,repository run
+fig5_genre,v0.4.3,Wiki,88.38,repository run
+fig5_genre,v0.4.4-rc1,Wiki,88.48,repository run
+fig5_genre,v0.4.3,Children,84.86,repository run
+fig5_genre,v0.4.4-rc1,Children,85.61,repository run
+fig5_genre,v0.4.3,Media,83.67,repository run
+fig5_genre,v0.4.4-rc1,Media,83.78,repository run
+fig5_genre,v0.4.3,Religion,44.97,repository run
+fig5_genre,v0.4.4-rc1,Religion,78.79,repository run
+fig5_genre,v0.4.3,Literature,77.55,repository run
+fig5_genre,v0.4.4-rc1,Literature,76.98,repository run
+fig5_genre,v0.4.3,Politics,70.71,repository run
+fig5_genre,v0.4.4-rc1,Politics,69.48,repository run
+fig5_genre,v0.4.3,Education,62.35,repository run
+fig5_genre,v0.4.4-rc1,Education,62.29,repository run
+fig6,paragraph-only,exactHitRate,0,repository run
+fig6,RDAT v0.4.4-rc1,exactHitRate,45.299,repository run
+fig6,paragraph-only,meanTop1,0.478,repository run
+fig6,RDAT v0.4.4-rc1,meanTop1,0.768,repository run
+fig6,paragraph-only,usableRate,2.0,repository run
+fig6,RDAT v0.4.4-rc1,usableRate,52.869,repository run
+fig6,paragraph-only,meanFriction,3,repository run
+fig6,RDAT v0.4.4-rc1,meanFriction,2.93,repository run
