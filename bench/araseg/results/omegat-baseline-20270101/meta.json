@@ -1,0 +1,13 @@
+{
+ "run": "omegat-baseline-20270101",
+ "date": "2027-01-01",
+ "description": "OmegaT 6.1.1 baseline: default Arabic segmentation (SRX defaults, language ar, no custom rules), run per paragraph over the PA dev texts via OmegaT's Segmenter API; paragraph-end boundaries forced; mapped with the same owner-map convention as the other baselines; scored through the official scorer.",
+ "tool": "OmegaT 6.1.1 (OmegaT_6.1.1_Without_JRE.zip, SourceForge official distribution)",
+ "driver": "bench/araseg/java/OmegaTDump.java",
+ "mapper": "bench/araseg/python/omegat_baseline.py",
+ "command": "java -cp 'OmegaT.jar:lib/*:modules/*:classes' OmegaTDump <in.tsv> <out.tsv> && venv/bin/python bench/araseg/python/omegat_baseline.py --dev bench/araseg/data/PA.dev.jsonl --omegat-out <out.tsv> --task PA --out-dir bench/araseg/results/omegat-baseline-20270101",
+ "inputs": {
+  "PA.dev.jsonl": "448b67fe882799415dd376304d32f15d7c4ad9114e784de6286f40b0951f2acb"
+ },
+ "scope_note": "PA variant only; no significance test against RDAT (per-document paired comparison not run)."
+}

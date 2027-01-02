@@ -21,7 +21,7 @@ Source runs: `run-20270101-v043-preopt` (before), `run-20270101-v050-fix1-dev`
 | Parser (Flat Orig Deprel) | 75.4 | 83.2 | 91.0 | 94.7 |
 | CAMeLBERT (fine-tuned) | 84.8 | 88.3 | 93.4 | 95.6 |
 | **RDAT v0.4.3 (rules, pre-optimization)** | 6.81 | 45.20 | 55.05 | 68.12 |
-| **RDAT v0.5.0 (rules, this paper)** | 6.81 | 45.20 | **62.93** | **75.73** |
+| **RDAT v0.4.4-rc1 (rules, this paper)** | 6.81 | 45.20 | **62.93** | **75.73** |
 
 Italicized-in-parentheses values are our calibration reproductions through
 the official scorer (now covering **all four variants** — every value within
@@ -30,11 +30,11 @@ from the AraSeg paper (Table 4). **OmegaT 6.1.1** (default Arabic
 segmentation, no custom SRX) was run over the PA dev texts via its
 `Segmenter` API (`bench/araseg/java/OmegaTDump.java`, driver + provenance
 recorded) and scored through the same official scorer — it is the CAT-tool
-baseline. RDAT v0.5.0 PA macro F1 95% CI: [72.69, 78.50].
+baseline. RDAT v0.4.4-rc1 PA macro F1 95% CI: [72.69, 78.50].
 
 ## Table 2 — Phase-4 improvement (dev, macro F1)
 
-| Variant | v0.4.3 | v0.5.0 | Δ | Δ 95% CI (paired bootstrap) |
+| Variant | v0.4.3 | v0.4.4-rc1 | Δ | Δ 95% CI (paired bootstrap) |
 |---|---:|---:|---:|---|
 | PA | 68.12 | 75.73 | +7.61 | [+4.37, +11.05] |
 | NP | 55.05 | 62.93 | +7.88 | — |
@@ -46,19 +46,19 @@ PA paired statistics (n=222 documents): Wilcoxon signed-rank p = 3.4e-4;
 
 ## Table 3 — Boundary-class recall (PA dev)
 
-| Class | gold | v0.4.3 recall | v0.5.0 recall |
+| Class | gold | v0.4.3 recall | v0.4.4-rc1 recall |
 |---|---:|---:|---:|
 | terminal | 222 | 100.0% | 100.0% |
 | paragraph | 4,844 | 100.0% | 100.0% |
-| punctuation | 3,956 | 72.5% | **98.6%** (train: 82.1% → 98.6%) |
+| punctuation | 3,956 | 72.5% | **98.5%** (train: 82.1% → 98.6%) |
 | word | 3,963 | 0.0% | 0.0% |
 
 Perfect-punctuation ceiling (paragraph + terminal + punctuation, at
-v0.5.0 precision): ≈ 0.79–0.80 macro F1.
+v0.4.4-rc1 precision): ≈ 0.79–0.80 macro F1.
 
-## Table 4 — Per-genre macro F1 (PA dev, v0.5.0)
+## Table 4 — Per-genre macro F1 (PA dev, v0.4.4-rc1)
 
-| Genre | v0.4.3 | v0.5.0 | Δ |
+| Genre | v0.4.3 | v0.4.4-rc1 | Δ |
 |---|---:|---:|---:|
 | Children | 84.9 | 85.6 | +0.7 |
 | Education | 62.4 | 62.3 | −0.1 |
@@ -78,7 +78,7 @@ format.
 | Condition | Exact TM hits | Mean top-1 fuzzy | Usable (τ=0.8) | Friction (ops/para) |
 |---|---:|---:|---:|---:|
 | Gold segmentation (ceiling) | 100.0% | 1.000 | 100.0% | 0.00 |
-| **RDAT v0.5.0** | **45.3%** | **0.768** | **52.9%** | **2.93** |
+| **RDAT v0.4.4-rc1** | **45.3%** | **0.768** | **52.9%** | **2.93** |
 | Paragraph-only | 0.0% | 0.478 | 2.0% | 3.00 |
 
 Friction = manual split/merge operations per paragraph needed to reach the
@@ -88,7 +88,7 @@ exact-hit and fuzzy-score gains are the operative difference.
 
 ## Table 6 — Micro F1 (secondary, pooled; NOT comparable to Table 4)
 
-| Variant | v0.4.3 | v0.5.0 |
+| Variant | v0.4.3 | v0.4.4-rc1 |
 |---|---:|---:|
 | PA | 71.92 | 77.37 |
 | NP | 55.95 | 63.14 |

@@ -1,0 +1,23 @@
+{
+ "calibration-NP.json": "118462da5144e43ec98d6248aa420663c25346fefd7edf144303eb3cadd1ea6c",
+ "calibration-NoPnx-NP.json": "2ec55a547fd17a507da57ebf760eae04ba451adaa651f434ad56cb293bc4df21",
+ "calibration-NoPnx-PA.json": "7a1c3f4a1ceae7364d26a27b2d6a3dbf4a37e14700204fcd867d45d64cd073c8",
+ "calibration-PA.json": "a0596af2a6323c668982badfea9ec75f3b43f4e62b470d5e6d76e6c098543f42",
+ "calibration-para-NP.csv": "7785a50dc7f874c45ab79628943f9645e2551a60566f8c7c96b76f8e3fb123f7",
+ "calibration-para-NoPnx-NP.csv": "48faa1097e52cd37284a70b24257df4643caae3dba1fc2e6470a50a221d9f4e1",
+ "calibration-para-NoPnx-PA.csv": "b34b93591180c3ca27ebf479e503cd33b0891d16ddcc7655e5c19a214a4f7276",
+ "calibration-para-PA.csv": "080128411e894ee3c207f5e786e5b765a8c212473b867d93c36c934c971ed281",
+ "calibration-punkt-NP.csv": "056e161d13223efa898e309f5d50e6e7ef5633132565ca67d3ff1975b9e5a51c",
+ "calibration-punkt-NoPnx-NP.csv": "48faa1097e52cd37284a70b24257df4643caae3dba1fc2e6470a50a221d9f4e1",
+ "calibration-punkt-NoPnx-PA.csv": "b34b93591180c3ca27ebf479e503cd33b0891d16ddcc7655e5c19a214a4f7276",
+ "calibration-punkt-PA.csv": "597cc6b36a0e33c5953e4fb7a19f68f63faec995b166589b1627e7b00255ba5e",
+ "calibration-pysbd-NP.csv": "f92d0c1c841b087b137eaf10efa8a7f6c3f4b83f2c21938dcb1712bbd62c46ea",
+ "calibration-pysbd-NoPnx-NP.csv": "48faa1097e52cd37284a70b24257df4643caae3dba1fc2e6470a50a221d9f4e1",
+ "calibration-pysbd-NoPnx-PA.csv": "b34b93591180c3ca27ebf479e503cd33b0891d16ddcc7655e5c19a214a4f7276",
+ "calibration-pysbd-PA.csv": "f92a1d97d706a6becc6695e2347910b574f2421f501d1b3ef4beeeee74211575",
+ "calibration-spacy-NP.csv": "3601ade54ebb5f474bccafef4e81caad2e9d246c7cbb29936af1a4cd9e584453",
+ "calibration-spacy-NoPnx-NP.csv": "48faa1097e52cd37284a70b24257df4643caae3dba1fc2e6470a50a221d9f4e1",
+ "calibration-spacy-NoPnx-PA.csv": "b34b93591180c3ca27ebf479e503cd33b0891d16ddcc7655e5c19a214a4f7276",
+ "calibration-spacy-PA.csv": "82f40151544dbea378a338862d6e1103e4592872882588e69b4019fd28e67937",
+ "meta.json": "78b2be986cbcdca1b049d96632a9cc8fb7964f4ddd8b7b3747fe2c44715f65cd"
+}

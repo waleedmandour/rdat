@@ -1,14 +1,14 @@
-# Release & submission checklist (v0.5.0 / SoftwareX)
+# Release & submission checklist (v0.4.4-rc1 / SoftwareX)
 
 ## 1. Merge and tag
 - [ ] Review + merge PR #9 (`bench/araseg-full` → `main`) — CI must be green
-- [ ] Tag `v0.5.0` on main after merge (release.yml builds installers automatically)
+- [ ] Tag `v0.4.4-rc1` on main after merge (release.yml builds installers automatically)
 - [ ] Verify release artifacts (exe/dmg/deb/rpm/AppImage/PWA zip)
 
 ## 2. Zenodo archival (SoftwareX requires a permanent, citable link)
 - [ ] Create a Zenodo release pointing at the GitHub repo (github.com → releases → Zenodo integration, or manual upload)
-- [ ] Mint a **versioned DOI** for v0.5.0 (concept DOI for all versions)
-- [ ] Record both DOIs in `bench/araseg/manuscript/SOFTWAREX-DRAFT.md` metadata block
+- [ ] Mint a **versioned DOI** for v0.4.4-rc1 (concept DOI for all versions)
+- [ ] Record both DOIs in the manuscript metadata block (draft maintained outside the repo)
 - [ ] Confirm Zenodo license = MIT; include `bench/araseg/README.md` in the deposit
 
 ## 3. Organizer bug report (eval.py)

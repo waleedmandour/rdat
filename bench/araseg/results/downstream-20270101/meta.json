@@ -1,6 +1,7 @@
 {
-  "runId": "downstream-20270101",
-  "utcDate": "2027-01-01T06:53:13.587Z",
-  "command": "npx tsx bench/araseg/benchmark-downstream.ts --pairs 1200 --group 4 --run-id downstream-20270101",
-  "nodeVersion": "v24.24.0"
+ "runId": "downstream-20270101",
+ "utcDate": "2027-01-01T06:53:13.587Z",
+ "command": "npx tsx bench/araseg/benchmark-downstream.ts --pairs 1200 --group 4 --run-id downstream-20270101",
+ "nodeVersion": "v24.24.0",
+ "description": "Phase-5 downstream TM-retrieval evaluation: 300 synthetic 4-sentence paragraphs from OPUS-100 ar-en (UNPC-derived; fetched + pinned locally, never redistributed; disclosed construction); fixed self-TM keyed by gold segments; token-Jaccard matching; friction = boundary-set edit distance."
 }

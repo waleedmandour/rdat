@@ -149,10 +149,12 @@ project model). Driver: `java/OmegaTDump.java`; mapping + scoring:
 | Condition | Official macro P | R | **F1** |
 |---|---:|---:|---:|
 | OmegaT 6.1.1 (default ar) | 85.01 | 62.42 | **64.72** |
-| RDAT v0.5.0 | 91.63 | 71.12 | **75.73** |
+| RDAT v0.4.4-rc1 | 91.63 | 71.12 | **75.73** |
 
 RDAT outperforms the CAT-tool baseline by **+11.0 macro F1** on the
-benchmark's primary setting.
+benchmark's primary (PA) setting — a point claim for that condition only:
+OmegaT was evaluated on PA alone, with its default segmentation, and **no
+significance test against RDAT was run**.
 
 ### run-20270101-v043-preopt — pre-optimization freeze (Phase 3)
 
@@ -172,7 +174,7 @@ terminal 222 (100% caught) · paragraph 4,844 (100% caught) · punctuation
 3,956 (72.5% caught — the quote-guard/over-suppression bug class) · word
 3,963 (0% caught). Perfect-punctuation ceiling ≈ macro F1 0.79–0.80.
 
-### run-20270101-v050-fix1 — Phase 4 iteration 1 (rules v0.5.0)
+### run-20270101-v050-fix1 — Phase 4 iteration 1 (rules v0.4.4-rc1 — internally codenamed v050-fix1 during development)
 
 Error budget on the **full train split** (1,703 docs, consolidated repo) →
 three rule fixes, regression-tested (`scripts/test-segmentation.ts`, 6 new
@@ -194,7 +196,7 @@ Train impact: macro F1 69.08 → 74.67 (+5.59); punctuation-class recall
 
 **Dev "after" row (official scorer; TS parity exact):**
 
-| Variant | Before (v0.4.3) | **After (v0.5.0)** | Δ macro F1 |
+| Variant | Before (v0.4.3) | **After (v0.4.4-rc1)** | Δ macro F1 |
 |---|---:|---:|---:|
 | PA | 68.12 | **75.73** (P 91.63 / R 71.12) | +7.61 |
 | NP | 55.05 | **62.93** | +7.88 |
@@ -219,7 +221,7 @@ harness).
 | Condition | Exact TM hits | Mean top-1 | Usable (τ=0.8) | Friction (ops/para) |
 |---|---:|---:|---:|---:|
 | Gold (ceiling) | 100.0% | 1.000 | 100.0% | 0.00 |
-| **RDAT v0.5.0** | **45.3%** | **0.768** | **52.9%** | **2.93** |
+| **RDAT v0.4.4-rc1** | **45.3%** | **0.768** | **52.9%** | **2.93** |
 | Paragraph-only | 0.0% | 0.478 | 2.0% | 3.00 |
 
 Friction is capped by OPUS-100's unpunctuated translationese (the
